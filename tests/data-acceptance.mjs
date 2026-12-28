@@ -37,10 +37,23 @@ const last=daily.at(-1);
 assert.equal(last.trade_date,summary.data_end,"daily end date does not match summary");
 assert.equal(last.trade_date,summary.latest_daily.date,"latest daily date mismatch");
 for(const k of ["close","boll_mid","boll_upper","boll_lower"]) assert.ok(near(num(last,k),summary.latest_daily[k]),"latest daily "+k+" mismatch");
-const lastWeek=weekly.at(-1);
+
+// Independently recompute the latest daily BOLL using the stated 20-period,
+// population-standard-deviation (ddof=0) convention.
+const closes=daily.slice(-20).map(r=>num(r,"close"));
+const mean=closes.reduce((a,b)=>a+b,0)/closes.length;
+const variance=closes.reduce((a,b)=>a+(b-mean)**2,0)/closes.length;
+const sd=Math.sqrt(variance);
+assert.ok(near(mean,num(last,"boll_mid"),1e-7),"latest daily BOLL middle band mismatch");
+assert.ok(near(mean+2*sd,num(last,"boll_upper"),1e-7),"latest daily BOLL upper band mismatch");
+assert.ok(near(mean-2*sd,num(last,"boll_lower"),1e-7),"latest daily BOLL lower band mismatch");
+\nconst lastWeek=weekly.at(-1);
 assert.equal(lastWeek.week_end_trade_date,summary.latest_weekly.actual_week_end_trade_date,"latest weekly end date mismatch");
 for(const k of ["close","boll_mid","boll_upper","boll_lower"]) assert.ok(near(num(lastWeek,k),summary.latest_weekly[k]),"latest weekly "+k+" mismatch");
-const dailyLastWeek=daily.filter(r=>r.trade_date>=(lastWeek.week_label.slice(0,8)+"01")&&r.trade_date<=lastWeek.week_end_trade_date);
+const weekEnd=new Date(lastWeek.week_end_trade_date+"T00:00:00Z");
+const monday=new Date(weekEnd); monday.setUTCDate(monday.getUTCDate()-((weekEnd.getUTCDay()+6)%7));
+const weekStart=monday.toISOString().slice(0,10);
+const dailyLastWeek=daily.filter(r=>r.trade_date>=weekStart&&r.trade_date<=lastWeek.week_end_trade_date);
 assert.ok(dailyLastWeek.length>0,"latest weekly bar has no daily constituents");
 assert.ok(near(num(lastWeek,"open"),num(dailyLastWeek[0],"open")),"weekly open does not match daily aggregation");
 assert.ok(near(num(lastWeek,"high"),Math.max(...dailyLastWeek.map(r=>num(r,"high")))),"weekly high does not match daily aggregation");
