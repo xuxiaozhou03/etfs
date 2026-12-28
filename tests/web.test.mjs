@@ -39,3 +39,10 @@ test("candlestick renderer tolerates missing OHLC and volume values", () => {
   const svg=buildChartSvg([{trade_date:"2026-01-01",close:"1.2",boll_mid:"1.1"}]);
   assert.match(svg,/<svg/);
 });
+
+test("indicator chart renders BOLL width", async () => {
+  const { buildIndicatorSvg } = await import("../docs/app.js");
+  const svg=buildIndicatorSvg([{trade_date:"2026-01-01",boll_width_pct:"12"},{trade_date:"2026-01-02",boll_width_pct:"14"}],"boll_width_pct","BOLL宽度");
+  assert.match(svg,/indicator-svg/);
+  assert.match(svg,/BOLL宽度/);
+});
