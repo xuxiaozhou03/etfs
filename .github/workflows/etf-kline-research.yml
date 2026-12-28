@@ -35,7 +35,8 @@ jobs:
       - name: Build and test research web
         run: |
           node --check docs/app.js
-          node --test tests/web.test.mjs
+          npm run build
+          npm test
       - name: Validate state research engine
         run: |
           python -m compileall -q src/etf_research
