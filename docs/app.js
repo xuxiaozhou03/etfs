@@ -111,17 +111,19 @@ function renderReturnOverview(state) {
     return '<div class="visual-stat"><strong>'+label+'</strong><div class="return-bar"><span class="zero"></span><span class="'+(n>=0?"positive":"negative")+'" style="width:'+width+'%"></span></div><strong style="text-align:right;color:'+(n>=0?"var(--green)":"var(--red)")+'">'+(n>0?"+":"")+formatPct(n)+'</strong></div>';
   }).join("")+'<div class="note">20日反映短期节奏，60日反映中期方向；两者背离时，不宜只看短期涨幅。</div>';
 }
+function renderReturnOverview(state) {
+  const c=state.current_state||{}, root=el("returnOverview");
+  root.innerHTML=[["20日",c.return_20d_pct],["60日",c.return_60d_pct]].map(([label,value])=>{
+    const n=Number(value)||0, width=Math.min(50,Math.abs(n)/12*50);
+    return '<div class="visual-stat"><strong>'+label+'</strong><div class="return-bar"><span class="zero"></span><span class="'+(n>=0?"positive":"negative")+'" style="width:'+width+'%"></span></div><strong style="text-align:right;color:'+(n>=0?"var(--green)":"var(--red)")+'">'+(n>0?"+":"")+formatPct(n)+'</strong></div>';
+  }).join("")+'<div class="note">20日反映短期节奏，60日反映中期方向；两者背离时，不宜只看短期涨幅。</div>';
+}
 function renderState(state) {
   const c=state.current_state||{}, root=el("state"); root.replaceChildren();
   [c.weekly_state,c.daily_state,c.shape].filter(Boolean).forEach(t=>{const s=document.createElement("span");s.className="pill";s.textContent=t;root.append(s);});
-  const p=document.createElement("p");
-  p.textContent=[
-    "周线中轨4周变化："+formatPct(c.weekly_mid_slope_4w_pct),
-    "周线中轨8周变化："+formatPct(c.weekly_mid_slope_8w_pct),
-    "收盘相对日线中轨："+formatPct(c.close_vs_daily_mid_pct),
-    "20日收益："+formatPct(c.return_20d_pct)+"；60日收益："+formatPct(c.return_60d_pct),
-    "BOLL通道宽度："+formatPct(c.daily_boll_width_pct)
-  ].join("\n"); root.append(p);
+  const visual=document.createElement("div"); visual.className="visual-card";
+  visual.innerHTML='<div class="visual-kpis"><div class="visual-kpi"><small>周线中轨4周</small><strong>'+formatPct(c.weekly_mid_slope_4w_pct)+'</strong></div><div class="visual-kpi"><small>日线中轨偏离</small><strong>'+formatPct(c.close_vs_daily_mid_pct)+'</strong></div><div class="visual-kpi"><small>BOLL宽度</small><strong>'+formatPct(c.daily_boll_width_pct)+'</strong></div></div>';
+  root.append(visual);
   const lines=[];
   lines.push("当前组合："+[c.weekly_state,c.daily_state,c.shape].filter(Boolean).join(" / ")+"。");
   if(c.weekly_state==="横盘震荡") lines.push("周线中轨变化处于横盘区间，暂不能仅凭日线强势认定中期趋势反转。");
@@ -137,6 +139,17 @@ function renderState(state) {
 }
 function renderStats(state) {
   const levels=state.historical_analogs||{}, names={unconditional:"无条件基准",weekly_only:"仅周线相同",relaxed:"周线+日线相同",strict:"周线+日线+形态相同"};
+  const visual=el("statsVisual"), similar=levels.relaxed?.non_overlapping_forward_statistics||{}, base=levels.unconditional?.non_overlapping_forward_statistics||{};
+  visual.replaceChildren();
+  [5,20,60].forEach(h=>{
+    const s=similar[String(h)]||{}, b=base[String(h)]||{}, pct=Number(s.up_probability_pct)||0;
+    const card=document.createElement("div"); card.className="visual-card";
+    card.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><strong>未来'+h+'个交易日</strong><span class="note">相似样本 n='+(s.sample_count??0)+'</span></div>'+
+      '<div class="visual-stat"><span class="note">上涨占比</span><div class="visual-track"><div class="visual-fill" style="width:'+Math.max(0,Math.min(100,pct))+'%;background:var(--green)"></div></div><strong>'+formatPct(pct)+'</strong></div>'+
+      '<div class="visual-kpis"><div class="visual-kpi"><small>平均收益</small><strong>'+formatPct(s.mean_return_pct)+'</strong></div><div class="visual-kpi"><small>中位数</small><strong>'+formatPct(s.median_return_pct)+'</strong></div><div class="visual-kpi"><small>基准上涨率</small><strong>'+formatPct(b.up_probability_pct)+'</strong></div></div>'+
+      '<div class="note" style="margin-top:8px">平均不利波动 '+formatPct(s.mean_mae_pct)+' · 历史样本描述，不代表未来概率</div>';
+    visual.append(card);
+  });
   const table=el("stats"); table.replaceChildren();
   const head=document.createElement("thead"), hr=document.createElement("tr");
   ["比较层级","期限","样本数","上涨率","平均收益","中位数","平均MAE"].forEach(v=>{const th=document.createElement("th");th.textContent=v;hr.append(th);});head.append(hr);table.append(head);
