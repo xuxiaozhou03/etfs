@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - "docs/**"
-      - "tests/web.test.mjs"
+      - "tests/**/*.mjs"
       - "scripts/build-web.mjs"
       - "package.json"
       - ".github/workflows/web-ci.yml"
