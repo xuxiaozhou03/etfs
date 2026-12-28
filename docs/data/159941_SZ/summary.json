@@ -1,0 +1,78 @@
+{
+  "security_code": "159941.SZ",
+  "price_basis": "前复权（adjust=1）",
+  "request_params": {
+    "securityCode": "159941.SZ",
+    "count": -1000,
+    "period": "day",
+    "adjust": 1,
+    "price_basis": "前复权",
+    "pages_fetched": 4,
+    "page_requests": [
+      {
+        "securityCode": "159941.SZ",
+        "count": -1000,
+        "begin": "20261228",
+        "period": "day",
+        "adjust": 1
+      },
+      {
+        "securityCode": "159941.SZ",
+        "count": -1000,
+        "begin": "20221115",
+        "period": "day",
+        "adjust": 1
+      },
+      {
+        "securityCode": "159941.SZ",
+        "count": -1000,
+        "begin": "20180928",
+        "period": "day",
+        "adjust": 1
+      },
+      {
+        "securityCode": "159941.SZ",
+        "count": -1000,
+        "begin": "20150713",
+        "period": "day",
+        "adjust": 1
+      }
+    ],
+    "warnings": [
+      "接口在begin=20150713时未返回更早日期，分页停止以避免死循环"
+    ]
+  },
+  "data_start": "2015-07-13",
+  "data_end": "2026-12-28",
+  "daily_rows": 2786,
+  "weekly_rows": 587,
+  "boll": {
+    "window": 20,
+    "num_std": 2.0,
+    "std_ddof": 0
+  },
+  "latest_daily": {
+    "date": "2026-12-28",
+    "close": 1.641,
+    "boll_mid": 1.58685,
+    "boll_upper": 1.6755591314352765,
+    "boll_lower": 1.4981408685647237
+  },
+  "latest_weekly": {
+    "week_label": "2027-01-01",
+    "actual_week_end_trade_date": "2026-12-28",
+    "is_complete": false,
+    "close": 1.641,
+    "boll_mid": 1.6427,
+    "boll_upper": 1.7766255016790955,
+    "boll_lower": 1.5087744983209046
+  },
+  "collection_note": "本次按begin/count分页回溯；数据起点为接口本次可返回的最早日期，不能仅凭分页停止证明覆盖全部上市历史。",
+  "limitations": [
+    "未纳入历史IOPV/NAV/溢价率；分析仅基于前复权行情。",
+    "adjust=1按项目统一口径解释为前复权。",
+    "周K由日K聚合；本周数据未结束时属于动态周线。",
+    "历史状态统计为描述性频率，不代表未来收益保证。"
+  ],
+  "state_analysis_file": "state_analysis.json"
+}
