@@ -8,7 +8,8 @@ const root=resolve("docs"), mime={".html":"text/html; charset=utf-8",".js":"text
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
-    const file=resolve(root,"."+pathname);
+    const relativePath=pathname==="/" ? "/index.html" : pathname;
+    const file=resolve(root,"."+relativePath);
     if(!file.startsWith(root)) throw new Error("invalid path");
     const body=await readFile(file); res.writeHead(200,{"content-type":mime[extname(file)]||"application/octet-stream"});res.end(body);
   }catch{res.writeHead(404);res.end("not found");}
