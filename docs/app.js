@@ -65,7 +65,7 @@ function renderMetrics(summary, state) {
     metric("最新收盘",formatNumber(d.close,4),"日期 "+(d.date||"—")),
     metric("日线中轨",formatNumber(d.boll_mid,4),"上轨 "+formatNumber(d.boll_upper,4)),
     metric("日线通道位置",c.boll_position_0_1==null?"—":formatPct(c.boll_position_0_1*100),"下轨 "+formatNumber(d.boll_lower,4)),
-    metric("周线状态",w.is_complete?"已完成":"动态周线","最后交易日 "+(w.actual_week_end_trade_date||"—"))
+    metric("周线状态",c.weekly_state||"—", (w.is_complete?"已完成周线":"动态周线")+" · 最后交易日 "+(w.actual_week_end_trade_date||"—"))
   );
 }
 function renderState(state) {
