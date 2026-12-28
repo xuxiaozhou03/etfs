@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF BOLL 研究台</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--muted:#91a2b8;--text:#e8eef7;--blue:#65a9ff;--green:#48c78e;--red:#f07878;--amber:#e9bd69}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+h1{font-size:28px;margin:0}.sub,.muted{color:var(--muted)}.sub{margin:5px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.metric small{display:block;color:var(--muted)}.metric strong{font-size:22px;display:block;margin-top:5px}
+section{margin-top:16px}.section-title{font-size:18px;margin:0 0 12px}.cols{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin:3px 4px 3px 0;font-size:13px}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.tabs{display:flex;gap:8px}.tabs button{background:#1c2b40;border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer}.tabs button.active{border-color:var(--blue);color:var(--blue)}
+canvas{width:100%;max-height:390px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.note{font-size:13px;color:var(--muted)}.interpret{white-space:pre-line}.error{color:var(--red)}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}@media(max-width:430px){main{padding:20px 12px}.metric strong{font-size:18px}}
+</style></head><body><main>
+<div class="top"><div><h1>ETF BOLL 研究台</h1><div class="sub">159941.SZ · 纳指ETF · 前复权 · 日线计算、周线聚合</div></div><div id="updated" class="muted">正在读取最新数据…</div></div>
+<div class="grid" id="metrics"></div>
+<section class="cols"><div class="panel"><div class="top"><h2 class="section-title">价格与 BOLL 通道</h2><div class="tabs"><button class="active" id="dailyBtn">日线</button><button id="weeklyBtn">周线</button></div></div><canvas id="priceChart"></canvas><div class="note">BOLL：20期、2倍总体标准差（ddof=0）。周线由日K聚合；最新周可能尚未完成。</div></div>
+<div class="panel"><h2 class="section-title">当前状态</h2><div id="state"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h2 class="section-title">研究解读</h2><div id="interpretation" class="interpret"></div></div></section>
+<section class="panel"><h2 class="section-title">历史相似状态：未来收益统计</h2><div class="note">优先查看各期限不重叠样本；不重叠不代表统计独立。样本少时上涨率不可靠。</div><div class="table-wrap"><table id="stats"></table></div></section>
+<section class="panel"><h2 class="section-title">研究口径与限制</h2><div id="method" class="note"></div></section>
+<footer class="note" style="margin-top:18px">数据由 GitHub Actions 自动采集与计算。本页面展示的是规则化研究结果，不是买卖信号，也不自动下单。<a id="repo" href="https://github.com/xuxiaozhou03/etfs" style="color:var(--blue)">查看代码仓库</a></footer>
+</main>
+<script>
+const base='./data/159941_SZ/';
+let chart, dailyRows=[], weeklyRows=[];
+const $=id=>document.getElementById(id);
+function csv(text){const lines=text.trim().split(/\r?\n/);const heads=lines.shift().replace(/^\uFEFF/,'').split(',');return lines.map(line=>{const a=line.split(',');return Object.fromEntries(heads.map((h,i)=>[h,a[i]===''?null:a[i]]));});}
+function n(v,d=2){return v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d)}
+function pct(v){return v==null?'—':n(v)+'%'}
+function metric(label,value,sub=''){return '<div class="metric"><small>'+label+'</small><strong>'+value+'</strong><small>'+sub+'</small></div>'}
+function setMetrics(s){const d=s.latest_daily||{},w=s.latest_weekly||{};$('metrics').innerHTML=
+metric('最新收盘',n(d.close,4),'日期 '+(d.date||'—'))+
+metric('日线中轨',n(d.boll_mid,4),'上轨 '+n(d.boll_upper,4))+
+metric('日线通道位置',pct(s.current_state?.boll_position_0_1==null?null:s.current_state.boll_position_0_1*100),'下轨 '+n(d.boll_lower,4))+
+metric('周线完整性',w.is_complete?'已完成':'动态周线','周内最后交易日 '+(w.actual_week_end_trade_date||'—'));}
+function draw(rows,label){const recent=rows.slice(-260);const labels=recent.map(x=>x.trade_date||x.week_label||x.week_end_trade_date);const val=k=>recent.map(x=>x[k]==null?null:Number(x[k]));const ctx=$('priceChart');if(chart)chart.destroy();chart=new Chart(ctx,{type:'line',data:{labels,datasets:[
+{label:'收盘价',data:val('close'),borderColor:'#e8eef7',borderWidth:1.7,pointRadius:0},
+{label:'BOLL上轨',data:val('boll_upper'),borderColor:'#e9bd69',borderWidth:1,pointRadius:0},
+{label:'BOLL中轨',data:val('boll_mid'),borderColor:'#65a9ff',borderWidth:1.2,pointRadius:0},
+{label:'BOLL下轨',data:val('boll_lower'),borderColor:'#e9bd69',borderWidth:1,pointRadius:0}
+]},options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#cbd5e1'}}},scales:{x:{ticks:{color:'#91a2b8',maxTicksLimit:8},grid:{color:'#26364d'}},y:{ticks:{color:'#91a2b8'},grid:{color:'#26364d'}}}}});}
+function renderState(s){const c=s.current_state||{};$('state').innerHTML=
+'<div class="pill">'+(c.weekly_state||'—')+'</div><div class="pill">'+(c.daily_state||'—')+'</div><div class="pill">'+(c.shape||'—')+'</div>'+
+'<p>周线中轨4周变化：<b>'+pct(c.weekly_mid_slope_4w_pct)+'</b><br>周线中轨8周变化：<b>'+pct(c.weekly_mid_slope_8w_pct)+'</b><br>收盘相对日线中轨：<b>'+pct(c.close_vs_daily_mid_pct)+'</b><br>20日收益：<b>'+pct(c.return_20d_pct)+'</b>；60日收益：<b>'+pct(c.return_60d_pct)+'</b><br>BOLL通道宽度：<b>'+pct(c.daily_boll_width_pct)+'</b></p>';
+const a=s.historical_analogs||{},labels={unconditional:'无条件基准',weekly_only:'仅周线相同',relaxed:'周线+日线相同',strict:'周线+日线+形态相同'};
+let lines=[];
+lines.push('当前组合：'+[c.weekly_state,c.daily_state,c.shape].filter(Boolean).join(' / ')+ '。');
+lines.push(c.weekly_state==='横盘震荡'?'周线中轨变化处于横盘区间，暂不能仅凭日线强势认定中期趋势反转。':c.weekly_state==='上升趋势'?'周线状态偏强，日线回调需结合中轨位置判断是否属于趋势内调整。':c.weekly_state==='下降趋势'?'周线状态偏弱，日线反弹仍需等待周线改善确认。':'周线处于转换或混合状态，方向确认度有限。');
+const u=a.unconditional?.non_overlapping_forward_statistics||{},r=a.relaxed?.non_overlapping_forward_statistics||{};
+[5,20,60].forEach(h=>{const x=r[String(h)],y=u[String(h)];if(x?.sample_count&&y?.sample_count)lines.push(h+'日：相似状态上涨率 '+x.up_probability_pct+'%（n='+x.sample_count+'），无条件基准 '+y.up_probability_pct+'%（n='+y.sample_count+'）。'+(x.up_probability_pct>y.up_probability_pct?'历史比例较高，但仍需考虑样本量。':'未显示高于基准的优势。'));});
+if((a.strict?.non_overlapping_forward_statistics?.['60']?.sample_count||0)<10)lines.push('严格相似状态样本较少，不宜据此作强结论。');
+lines.push('以上是依据当前规则与历史统计生成的自动化提示，不是ChatGPT独立判断，也不是收益预测。');$('interpretation').textContent=lines.join('\n\n');}
+function renderStats(s){const levels=s.historical_analogs||{},names={unconditional:'无条件基准',weekly_only:'仅周线相同',relaxed:'周线+日线相同',strict:'周线+日线+形态相同'};let h='<thead><tr><th>比较层级</th><th>期限</th><th>样本数</th><th>上涨率</th><th>平均收益</th><th>中位数</th><th>平均MAE</th></tr></thead><tbody>';for(const [key,name] of Object.entries(names)){for(const t of [5,10,20,40,60]){const z=levels[key]?.non_overlapping_forward_statistics?.[String(t)]||{};h+='<tr><td>'+name+'</td><td>'+t+'日</td><td>'+ (z.sample_count||0)+'</td><td>'+pct(z.up_probability_pct)+'</td><td>'+pct(z.mean_return_pct)+'</td><td>'+pct(z.median_return_pct)+'</td><td>'+pct(z.mean_mae_pct)+'</td></tr>';}}$('stats').innerHTML=h+'</tbody>';}
+async function init(){try{const [summary,state,d,w]=await Promise.all(['summary.json','state_analysis.json','daily_boll.csv','weekly_boll.csv'].map(f=>fetch(base+f).then(r=>{if(!r.ok)throw Error(f+' 未找到');return f.endsWith('.csv')?r.text():r.json()})));dailyRows=csv(d);weeklyRows=csv(w);$('updated').textContent='数据截至 '+summary.data_end+' · '+summary.daily_rows+' 个日线交易日';setMetrics(summary);renderState(state);renderStats(state);draw(dailyRows,'daily');$('dailyBtn').onclick=()=>{draw(dailyRows,'daily');$('dailyBtn').classList.add('active');$('weeklyBtn').classList.remove('active')};$('weeklyBtn').onclick=()=>{draw(weeklyRows,'weekly');$('weeklyBtn').classList.add('active');$('dailyBtn').classList.remove('active')};$('method').textContent='BOLL 20期、2倍标准差、ddof=0；前复权（adjust=1）。周线由日线按W-FRI聚合，历史状态只使用当时可见数据。历史上涨率是样本频率，不是未来概率保证。未来收益窗口不重叠筛选仍不能消除时间序列相关性。未纳入历史溢价率。';}catch(e){$('updated').innerHTML='<span class="error">数据加载失败：'+e.message+'</span>';}}
+init();
+</script></body></html>
