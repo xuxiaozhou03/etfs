@@ -15,6 +15,34 @@ section{margin-top:16px}.section-title{font-size:18px;margin:0 0 12px}.cols{disp
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
 .note{font-size:13px;color:var(--muted)}.interpret{white-space:pre-line}.error{color:var(--red)}#state p{white-space:pre-line}.empty{color:var(--muted);padding:40px;text-align:center}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}@media(max-width:430px){main{padding:20px 12px}.metric strong{font-size:18px}}
+
+/* Mobile-first research dashboard */
+@media(max-width:600px){
+ main{max-width:100%;padding:14px 12px 36px}
+ h1{font-size:22px}.sub{font-size:12px;margin:3px 0 14px}
+ .top{align-items:flex-start;gap:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .metric{padding:11px;border-radius:12px}.metric strong{font-size:19px}
+ .panel{padding:13px;border-radius:13px}section{margin-top:12px}
+ .cols{grid-template-columns:1fr;gap:10px}
+ .section-title{font-size:16px;margin-bottom:9px}
+ .chart{min-height:0}.price-svg{min-height:0}
+ .indicator-svg{min-height:0}
+ .tabs button{padding:8px 15px;min-height:40px}
+ .note{font-size:12px;line-height:1.5}
+ .visual-stat{display:grid;grid-template-columns:52px 1fr 52px;gap:7px;align-items:center;margin:12px 0}
+ .visual-track{height:10px;border-radius:99px;background:#26364d;overflow:hidden}
+ .visual-fill{height:100%;border-radius:99px}
+ .visual-card{background:#0e1929;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}
+ .visual-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .visual-kpi{background:#1a293d;border-radius:9px;padding:9px 7px;text-align:center}
+ .visual-kpi strong{display:block;font-size:17px}.visual-kpi small{color:var(--muted);font-size:11px}
+ .return-bar{height:13px;background:#26364d;border-radius:99px;position:relative;overflow:hidden}
+ .return-bar .zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#91a2b8}
+ .return-bar .positive{position:absolute;left:50%;height:100%;background:var(--green);border-radius:0 99px 99px 0}
+ .return-bar .negative{position:absolute;right:50%;height:100%;background:var(--red);border-radius:99px 0 0 99px}
+ .table-wrap{max-width:100%}
+}
+@media(min-width:601px){.mobile-only{display:none}}
 </style></head><body><main>
 <div class="top"><div><h1>ETF BOLL 研究台</h1><div class="sub">159941.SZ · 纳指ETF · 前复权 · 日线计算、周线聚合</div></div><div id="updated" class="muted">正在读取最新数据…</div></div>
 <div class="grid" id="metrics"></div>
@@ -24,7 +52,7 @@ section{margin-top:16px}.section-title{font-size:18px;margin:0 0 12px}.cols{disp
 <div class="panel"><h2 class="section-title">波动状态：BOLL通道宽度</h2><div id="widthChart" class="chart"></div><div id="widthReading" class="note"></div></div>
 <div class="panel"><h2 class="section-title">中期方向：周线中轨</h2><div id="weeklyMidChart" class="chart"></div><div id="midReading" class="note"></div></div>
 </section>
-<section class="panel"><h2 class="section-title">历史相似状态：未来收益统计</h2><div class="note">优先查看各期限不重叠样本；不重叠不代表统计独立。样本少时上涨率不可靠。</div><div class="table-wrap"><table id="stats"></table></div></section>
+<section class="panel"><h2 class="section-title">历史相似行情：后续表现</h2><div class="note">周线+日线相同的历史样本，与全部历史基准对比。柱形表示上涨样本占比，样本数同时展示。</div><div id="statsVisual"></div><details class="table-wrap"><summary class="note">展开查看完整统计数据</summary><table id="stats"></table></details></section>
 <section class="panel"><h2 class="section-title">研究口径与限制</h2><div id="method" class="note"></div></section>
 <footer class="note" style="margin-top:18px">数据由 GitHub Actions 自动采集与计算。本页面展示规则化研究结果，不是买卖信号，也不自动下单。<a href="https://github.com/xuxiaozhou03/etfs" style="color:var(--blue)">查看代码仓库</a></footer>
 </main><script type="module" src="./app.js"></script></body></html>
