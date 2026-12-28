@@ -21,3 +21,20 @@ test("formatters handle null and numbers", () => {
   assert.equal(formatNumber("1.234",2),"1.23");
   assert.equal(formatPct(-1.2),"-1.20%");
 });
+
+test("candlestick renderer draws OHLC bodies, wicks, volume and BOLL", () => {
+  const svg=buildChartSvg([
+    {trade_date:"2026-01-01",open:"1.0",high:"1.3",low:"0.9",close:"1.2",volume:"100",boll_upper:"1.4",boll_mid:"1.1",boll_lower:"0.8"},
+    {trade_date:"2026-01-02",open:"1.2",high:"1.25",low:"1.0",close:"1.05",volume:"80",boll_upper:"1.4",boll_mid:"1.1",boll_lower:"0.8"}
+  ]);
+  assert.match(svg,/OHLC蜡烛图/);
+  assert.match(svg,/candle-up/);
+  assert.match(svg,/candle-down/);
+  assert.match(svg,/成交量/);
+  assert.match(svg,/boll-upper/);
+  assert.match(svg,/boll-lower/);
+});
+test("candlestick renderer tolerates missing OHLC and volume values", () => {
+  const svg=buildChartSvg([{trade_date:"2026-01-01",close:"1.2",boll_mid:"1.1"}]);
+  assert.match(svg,/<svg/);
+});
