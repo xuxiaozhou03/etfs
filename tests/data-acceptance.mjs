@@ -47,7 +47,7 @@ const sd=Math.sqrt(variance);
 assert.ok(near(mean,num(last,"boll_mid"),1e-7),"latest daily BOLL middle band mismatch");
 assert.ok(near(mean+2*sd,num(last,"boll_upper"),1e-7),"latest daily BOLL upper band mismatch");
 assert.ok(near(mean-2*sd,num(last,"boll_lower"),1e-7),"latest daily BOLL lower band mismatch");
-\nconst lastWeek=weekly.at(-1);
+const lastWeek=weekly.at(-1);
 assert.equal(lastWeek.week_end_trade_date,summary.latest_weekly.actual_week_end_trade_date,"latest weekly end date mismatch");
 for(const k of ["close","boll_mid","boll_upper","boll_lower"]) assert.ok(near(num(lastWeek,k),summary.latest_weekly[k]),"latest weekly "+k+" mismatch");
 const weekEnd=new Date(lastWeek.week_end_trade_date+"T00:00:00Z");
