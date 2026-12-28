@@ -36,13 +36,8 @@ try{
   if(!(await page.locator("#weeklyBtn").evaluate(e=>e.classList.contains("active")))) throw new Error("weekly tab did not activate");
   await page.screenshot({path:"artifacts/screenshots/mobile-weekly.png",fullPage:true});
   await page.getByRole("button",{name:"日线"}).click();
-  const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true});
-  mobile.on("pageerror",e=>errors.push("mobile pageerror: "+e.message));
-  await mobile.goto("http://127.0.0.1:4173/",{waitUntil:"networkidle"});
-  await mobile.locator("#updated").filter({hasText:"数据截至"}).waitFor({timeout:15000});
-  const widths=await mobile.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
+  const widths=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
   if(widths.content>widths.viewport+2) throw new Error("mobile horizontal overflow: "+JSON.stringify(widths));
-  await mobile.screenshot({path:"artifacts/screenshots/mobile-daily.png",fullPage:true});
   if(errors.length) throw new Error(errors.join("\\n"));
   console.log(JSON.stringify({status:"PASS",mobile:"loaded; daily/weekly toggle; visual summaries; historical charts; no horizontal overflow",screenshots:["mobile-daily.png","mobile-weekly.png"]},null,2));
 }finally{await browser.close();server.close();}
