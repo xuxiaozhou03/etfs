@@ -2,20 +2,17 @@
 import json
 import os
 
-from etf_research.config import (
-    DEFAULT_ADJUST,
-    DEFAULT_SECURITY_CODE,
-    OUTPUT_ROOT,
-)
+from etf_research.config import DEFAULT_ADJUST, DEFAULT_SECURITY_CODE, OUTPUT_ROOT
 from etf_research.data_source.hongsehuojian import HongsehuojianClient
 from etf_research.indicators.boll import add_boll
 from etf_research.parsers.kline_parser import extract_records, normalize_records
 from etf_research.processors.kline import to_weekly
+from etf_research.analysis.state_analysis import analyze_states, write_state_outputs
 from etf_research.reports.research_report import write_outputs
 
 
 def run_research(security_code: str, adjust: int = DEFAULT_ADJUST) -> dict:
-    """Run the complete research pipeline for one ETF."""
+    """Run data collection and deterministic multi-timeframe research."""
     client = HongsehuojianClient()
     code = client.validate_security_code(security_code)
     output_dir = OUTPUT_ROOT / code.replace(".", "_")
@@ -35,6 +32,8 @@ def run_research(security_code: str, adjust: int = DEFAULT_ADJUST) -> dict:
 
     daily = add_boll(daily)
     weekly = add_boll(to_weekly(daily))
+    state_result = analyze_states(daily)
+    write_state_outputs(state_result, output_dir)
 
     pagination = payload.get("_pagination", {})
     request_summary = {
@@ -42,11 +41,12 @@ def run_research(security_code: str, adjust: int = DEFAULT_ADJUST) -> dict:
         "count": -1000,
         "period": "day",
         "adjust": adjust,
+        "price_basis": "前复权",
         "pages_fetched": pagination.get("pages_fetched", 1),
         "page_requests": pagination.get("page_requests", []),
         "warnings": pagination.get("warnings", []),
     }
-    write_outputs(code, request_summary, daily, weekly, output_dir)
+    write_outputs(code, request_summary, daily, weekly, output_dir, state_result)
 
     return {
         "status": "ok",
@@ -55,20 +55,17 @@ def run_research(security_code: str, adjust: int = DEFAULT_ADJUST) -> dict:
         "data_start": str(daily.index.min().date()),
         "data_end": str(daily.index.max().date()),
         "pages_fetched": pagination.get("pages_fetched", 1),
-        "page_requests": pagination.get("page_requests", []),
-        "pagination_warnings": pagination.get("warnings", []),
+        "state": state_result["current_state"],
+        "strict_analog_events": state_result["historical_analogs"]["strict"]["event_count"],
+        "relaxed_analog_events": state_result["historical_analogs"]["relaxed"]["event_count"],
         "output": str(output_dir),
     }
 
 
 def main():
-    # GitHub Actions文本输入通过环境变量传入；留空则采用159941.SZ。
-    security_code = os.environ.get("ETF_SECURITY_CODE", "").strip()
-    if not security_code:
-        security_code = DEFAULT_SECURITY_CODE
-
+    security_code = os.environ.get("ETF_SECURITY_CODE", "").strip() or DEFAULT_SECURITY_CODE
     result = run_research(security_code, DEFAULT_ADJUST)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(result, ensure_ascii=False, default=str))
 
 
 if __name__ == "__main__":
