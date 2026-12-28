@@ -65,6 +65,21 @@ export function buildChartSvg(rows, { width = 960, height = 430, limit = 180 } =
     '<text x="'+pad.l+'" y="'+(volumeTop+12)+'" class="axis">成交量</text>'+candles+
     line("upper","boll boll-upper")+line("mid","middle")+line("lower","boll boll-lower")+ticks+'</svg>';
 }
+
+export function buildIndicatorSvg(rows, key, label, { width=700, height=190, limit=120, normalize=false }={}) {
+  const data=rows.slice(-limit).map(r=>({date:r.trade_date||r.week_end_trade_date||r.week_label||"",value:Number(r[key])})).filter(r=>Number.isFinite(r.value));
+  if(data.length<2) return '<div class="empty">指标数据不足</div>';
+  const base=normalize?data[0].value:1;
+  const vals=data.map(d=>normalize?(d.value/base)*100:d.value);
+  let min=Math.min(...vals),max=Math.max(...vals); if(min===max){min-=1;max+=1;}
+  const p={l:56,r:14,t:16,b:28}, pw=width-p.l-p.r, ph=height-p.t-p.b;
+  const x=i=>p.l+i*pw/(vals.length-1), y=v=>p.t+(max-v)*ph/(max-min);
+  const grid=Array.from({length:4},(_,i)=>{const v=min+(max-min)*i/3,yy=y(v);return '<line x1="'+p.l+'" y1="'+yy+'" x2="'+(width-p.r)+'" y2="'+yy+'" class="gridline"/><text x="'+(p.l-8)+'" y="'+(yy+4)+'" text-anchor="end" class="axis">'+v.toFixed(normalize?1:2)+'</text>';}).join("");
+  const path=vals.map((v,i)=>(i?"L":"M")+x(i).toFixed(2)+","+y(v).toFixed(2)).join(" ");
+  const ticks=[0,Math.floor((data.length-1)/2),data.length-1].filter((v,i,z)=>z.indexOf(v)===i).map(i=>'<text x="'+x(i)+'" y="'+(height-7)+'" text-anchor="middle" class="axis">'+escapeXml(data[i].date)+'</text>').join("");
+  return '<svg class="indicator-svg" role="img" aria-label="'+escapeXml(label)+'" viewBox="0 0 '+width+' '+height+'">'+grid+'<path d="'+path+'" class="indicator-line"/>'+ticks+'</svg>';
+}
+
 function escapeXml(v) { return String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c])); }
 export function formatNumber(v, digits=2) { return v == null || v === "" || !Number.isFinite(Number(v)) ? "—" : Number(v).toFixed(digits); }
 export function formatPct(v) { return v == null || v === "" ? "—" : formatNumber(v) + "%"; }
@@ -126,6 +141,13 @@ function renderStats(state) {
   table.append(body);
 }
 function renderChart(rows) { el("chart").innerHTML=buildChartSvg(rows); }
+function renderIndicatorCharts(daily,weekly) {
+  el("widthChart").innerHTML=buildIndicatorSvg(daily,"boll_width_pct","日线BOLL通道宽度变化",{limit:180});
+  el("weeklyMidChart").innerHTML=buildIndicatorSvg(weekly,"boll_mid","周线BOLL中轨走势（起点=100）",{limit:104,normalize:true});
+  const latest=daily.at(-1)||{}, w=weekly.at(-1)||{};
+  setText("widthReading","最新通道宽度："+formatPct(latest.boll_width_pct)+"。数值上升表示波动区间扩大，下降表示波动收缩；收缩本身不代表方向。");
+  setText("midReading","周线中轨："+formatNumber(w.boll_mid,4)+"。曲线抬升代表中期平均价格中枢上移，走平代表中枢变化不明显，下降代表中枢下移。");
+}
 async function loadJson(name) { const r=await fetch("./data/159941_SZ/"+name); if(!r.ok) throw new Error(name+" 请求失败（HTTP "+r.status+"）"); return r.json(); }
 async function loadText(name) { const r=await fetch("./data/159941_SZ/"+name); if(!r.ok) throw new Error(name+" 请求失败（HTTP "+r.status+"）"); return r.text(); }
 async function start() {
@@ -133,7 +155,7 @@ async function start() {
     const [summary,state,dailyCsv,weeklyCsv]=await Promise.all([loadJson("summary.json"),loadJson("state_analysis.json"),loadText("daily_boll.csv"),loadText("weekly_boll.csv")]);
     const daily=parseCsv(dailyCsv), weekly=parseCsv(weeklyCsv);
     if(!daily.length||!weekly.length) throw new Error("行情CSV为空或格式不正确");
-    renderMetrics(summary,state); renderState(state); renderStats(state);
+    renderMetrics(summary,state); renderState(state); renderStats(state); renderIndicatorCharts(daily,weekly);
     setText("updated","数据截至 "+(summary.data_end||"—")+" · "+(summary.daily_rows??daily.length)+" 个日线交易日");
     renderChart(daily);
     el("dailyBtn").addEventListener("click",()=>{renderChart(daily);el("dailyBtn").classList.add("active");el("weeklyBtn").classList.remove("active");});
