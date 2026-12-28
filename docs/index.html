@@ -42,17 +42,17 @@ section{margin-top:16px}.section-title{font-size:18px;margin:0 0 12px}.cols{disp
  .return-bar .negative{position:absolute;right:50%;height:100%;background:var(--red);border-radius:99px 0 0 99px}
  .table-wrap{max-width:100%}
  .quote-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quote-strip .metric{padding:10px}.quote-strip .metric strong{font-size:21px;margin:2px 0}
-  .kline-panel{margin-top:12px}.kline-panel .chart{min-height:0}.kline-panel .price-svg{min-height:0}
+  .kline-section{margin-top:18px;padding:0}.kline-section .chart{min-height:0}.kline-section .price-svg{min-height:0}
  .return-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}.return-tile{min-width:0;background:#0e1929;border:1px solid var(--line);border-radius:10px;padding:9px 5px;text-align:center}.return-tile small{display:block;color:var(--muted);font-size:10px;white-space:nowrap}.return-tile strong{display:block;font-size:14px;margin-top:4px;white-space:nowrap}.return-tile .mini-track{height:5px;background:#26364d;border-radius:9px;margin-top:7px;overflow:hidden}.return-tile .mini-fill{height:100%;border-radius:9px}
- .analysis-result{font-size:14px;line-height:1.55;margin:8px 0 4px;padding:10px 11px;border-left:3px solid var(--blue);background:#0e1929;border-radius:0 9px 9px 0}
+ .analysis-result{font-size:14px;line-height:1.55;margin:8px 0 4px;padding:4px 0 4px 10px;border-left:3px solid var(--blue)}
 }
 @media(min-width:601px){.mobile-only{display:none}}
 </style></head><body><main>
 <div class="top"><div><h1>ETF BOLL 研究台</h1><div class="sub">159941.SZ · 纳指ETF · 前复权 · 日线计算、周线聚合</div></div><div id="updated" class="muted">正在读取最新数据…</div></div>
 <div class="grid quote-strip" id="metrics"></div>
 <div id="returnOverview" class="return-grid" aria-label="不同周期收益表现"></div>
-<section class="panel kline-panel"><h2 class="section-title">日 K｜短期价格与波动</h2><div id="dailyChart" class="chart" aria-live="polite"></div><div id="dailyAnalysis" class="analysis-result"></div><div class="note">红涨绿跌 · 蓝线为BOLL中轨，虚线为上下轨 · 下方为成交量</div></section>
-<section class="panel kline-panel"><h2 class="section-title">周 K｜中期趋势与价格中枢</h2><div id="weeklyChart" class="chart" aria-live="polite"></div><div id="weeklyAnalysis" class="analysis-result"></div><div class="note">当前周线如未收完，属于动态周K；周线信号以完整周收盘后确认为准。</div></section>
+<section class="kline-section"><h2 class="section-title">日 K｜短期价格与波动</h2><div id="dailyChart" class="chart" aria-live="polite"></div><div id="dailyAnalysis" class="analysis-result"></div><div class="note">红涨绿跌 · 蓝线为BOLL中轨，虚线为上下轨 · 下方为成交量</div></section>
+<section class="kline-section"><h2 class="section-title">周 K｜中期趋势与价格中枢</h2><div id="weeklyChart" class="chart" aria-live="polite"></div><div id="weeklyAnalysis" class="analysis-result"></div><div class="note">当前周线如未收完，属于动态周K；周线信号以完整周收盘后确认为准。</div></section>
 <section class="cols"><div class="panel"><h2 class="section-title">当前状态</h2><div id="state"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h2 class="section-title">研究解读</h2><div id="interpretation" class="interpret"></div></div></section>
 <section class="cols">
 <div class="panel"><h2 class="section-title">波动状态：BOLL通道宽度</h2><div id="widthChart" class="chart"></div><div id="widthReading" class="note"></div></div>
