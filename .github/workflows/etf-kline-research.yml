@@ -26,6 +26,10 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Validate state research engine
+        run: |
+          python -m compileall -q src/etf_research
+          PYTHONPATH=src python tests/smoke_state_analysis.py
       - name: Fetch K-lines and calculate BOLL
         env:
           ETF_SECURITY_CODE: ${{ inputs.security_code }}
