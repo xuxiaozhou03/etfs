@@ -1,4 +1,4 @@
-name: 159941 K-line research
+name: ETF K-line and BOLL research
 
 on:
   workflow_dispatch:
@@ -53,7 +53,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: 159941-kline-research
+          name: etf-kline-research
           path: output/159941/
           if-no-files-found: warn
           retention-days: 30
