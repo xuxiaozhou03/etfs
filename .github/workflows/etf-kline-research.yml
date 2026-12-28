@@ -8,14 +8,22 @@ on:
         required: false
         type: string
         default: "159941.SZ"
+  schedule:
+    - cron: "15 8 * * 1-5"
 
 permissions:
-  contents: read
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: etf-research-pages
+  cancel-in-progress: false
 
 jobs:
   fetch-and-analyze:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,14 +40,43 @@ jobs:
           PYTHONPATH=src python tests/smoke_state_analysis.py
       - name: Fetch K-lines and calculate BOLL
         env:
-          ETF_SECURITY_CODE: ${{ inputs.security_code }}
+          ETF_SECURITY_CODE: ${{ inputs.security_code || '159941.SZ' }}
         run: python -m etf_research.main
         working-directory: src
-      - name: Upload research outputs
-        if: always()
+      - name: Publish research data into repository
+        run: |
+          mkdir -p docs/data/159941_SZ
+          cp -f src/output/159941_SZ/*.csv docs/data/159941_SZ/
+          cp -f src/output/159941_SZ/*.json docs/data/159941_SZ/
+          cp -f src/output/159941_SZ/*.md docs/data/159941_SZ/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/159941_SZ
+          if ! git diff --cached --quiet; then
+            git commit -m "Update 159941 ETF research data"
+            git push
+          else
+            echo "Research data unchanged; no commit needed."
+          fi
+      - name: Upload research artifact
         uses: actions/upload-artifact@v4
         with:
           name: etf-kline-research
           path: src/output/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: fetch-and-analyze
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
