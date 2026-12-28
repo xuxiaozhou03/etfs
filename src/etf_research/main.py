@@ -1,10 +1,11 @@
 """CLI entry point: fetch, parse, process, calculate, report."""
 import json
+import os
 
 from etf_research.config import (
     DEFAULT_ADJUST,
+    DEFAULT_SECURITY_CODE,
     OUTPUT_ROOT,
-    SECURITY_CODES,
 )
 from etf_research.data_source.hongsehuojian import HongsehuojianClient
 from etf_research.indicators.boll import add_boll
@@ -14,7 +15,7 @@ from etf_research.reports.research_report import write_outputs
 
 
 def run_research(security_code: str, adjust: int = DEFAULT_ADJUST) -> dict:
-    """Run the complete research pipeline for one configured ETF."""
+    """Run the complete research pipeline for one ETF."""
     client = HongsehuojianClient()
     code = client.validate_security_code(security_code)
     output_dir = OUTPUT_ROOT / code.replace(".", "_")
@@ -48,28 +49,13 @@ def run_research(security_code: str, adjust: int = DEFAULT_ADJUST) -> dict:
 
 
 def main():
-    # 证券代码只从config.py读取；CI点击Run workflow即可启动。
-    if not SECURITY_CODES:
-        raise ValueError("请先在config.py的SECURITY_CODES中配置至少一个证券代码")
+    # GitHub Actions文本输入通过环境变量传入；留空则采用159941.SZ。
+    security_code = os.environ.get("ETF_SECURITY_CODE", "").strip()
+    if not security_code:
+        security_code = DEFAULT_SECURITY_CODE
 
-    results = []
-    for security_code in SECURITY_CODES:
-        try:
-            result = run_research(security_code, DEFAULT_ADJUST)
-            results.append(result)
-            print(json.dumps(result, ensure_ascii=False))
-        except Exception as exc:
-            error = {
-                "status": "error",
-                "security_code": security_code,
-                "error": str(exc),
-            }
-            results.append(error)
-            print(json.dumps(error, ensure_ascii=False))
-
-    failed = [item for item in results if item["status"] != "ok"]
-    if failed:
-        raise RuntimeError(f"{len(failed)}只ETF研究失败，共配置{len(results)}只")
+    result = run_research(security_code, DEFAULT_ADJUST)
+    print(json.dumps(result, ensure_ascii=False))
 
 
 if __name__ == "__main__":
