@@ -1,0 +1,129 @@
+// ETF Research Web UI: dependency-free, testable ES module.
+export function parseCsv(input) {
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  const s = String(input ?? "").replace(/^\uFEFF/, "");
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quoted) {
+      if (ch === '"' && s[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(field); field = ""; }
+    else if (ch === "\n") { row.push(field.replace(/\r$/, "")); rows.push(row); row = []; field = ""; }
+    else field += ch;
+  }
+  if (field.length || row.length) { row.push(field.replace(/\r$/, "")); rows.push(row); }
+  if (!rows.length) return [];
+  const headers = rows.shift().map(x => x.trim());
+  return rows.filter(r => r.some(x => x !== "")).map(r =>
+    Object.fromEntries(headers.map((h, i) => [h, r[i] === "" || r[i] == null ? null : r[i]]))
+  );
+}
+
+export function buildChartSvg(rows, { width = 900, height = 360, limit = 260 } = {}) {
+  const data = rows.slice(-limit).map(r => ({
+    date: r.trade_date || r.week_end_trade_date || r.week_label || "",
+    close: Number(r.close), upper: Number(r.boll_upper), mid: Number(r.boll_mid), lower: Number(r.boll_lower)
+  })).filter(r => Number.isFinite(r.close));
+  if (!data.length) return '<div class="empty">暂无可绘制的行情数据</div>';
+  const values = data.flatMap(d => [d.close, d.upper, d.mid, d.lower]).filter(Number.isFinite);
+  let min = Math.min(...values), max = Math.max(...values);
+  if (min === max) { min -= 1; max += 1; }
+  const pad = { l: 58, r: 16, t: 18, b: 42 }, pw = width - pad.l - pad.r, ph = height - pad.t - pad.b;
+  const x = i => pad.l + (data.length < 2 ? pw / 2 : i * pw / (data.length - 1));
+  const y = v => pad.t + (max - v) * ph / (max - min);
+  const path = key => data.map((d, i) => Number.isFinite(d[key]) ? (i ? "L" : "M") + x(i).toFixed(2) + "," + y(d[key]).toFixed(2) : "").filter(Boolean).join(" ");
+  const grid = Array.from({length:5}, (_,i) => {
+    const v = min + (max-min)*i/4, yy = y(v);
+    return '<line x1="'+pad.l+'" y1="'+yy+'" x2="'+(width-pad.r)+'" y2="'+yy+'" class="gridline"/><text x="'+(pad.l-8)+'" y="'+(yy+4)+'" text-anchor="end" class="axis">'+v.toFixed(3)+'</text>';
+  }).join("");
+  const ticks = [0, Math.floor((data.length-1)/2), data.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i =>
+    '<text x="'+x(i)+'" y="'+(height-12)+'" text-anchor="middle" class="axis">'+escapeXml(data[i].date)+'</text>'
+  ).join("");
+  const line = (key, cls) => '<path d="'+path(key)+'" class="'+cls+'"/>';
+  return '<svg class="price-svg" role="img" aria-label="收盘价及BOLL通道走势图" viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="xMidYMid meet">'+grid+ticks+
+    line("upper","boll") + line("mid","middle") + line("lower","boll") + line("close","close-line")+'</svg>';
+}
+function escapeXml(v) { return String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c])); }
+export function formatNumber(v, digits=2) { return v == null || v === "" || !Number.isFinite(Number(v)) ? "—" : Number(v).toFixed(digits); }
+export function formatPct(v) { return v == null || v === "" ? "—" : formatNumber(v) + "%"; }
+
+function el(id) { return document.getElementById(id); }
+function setText(id, value) { el(id).textContent = value ?? "—"; }
+function metric(label, value, sub="") {
+  const box=document.createElement("div"); box.className="metric";
+  const small=document.createElement("small"); small.textContent=label;
+  const strong=document.createElement("strong"); strong.textContent=value;
+  const note=document.createElement("small"); note.textContent=sub;
+  box.append(small,strong,note); return box;
+}
+function renderMetrics(summary, state) {
+  const d=summary.latest_daily||{}, w=summary.latest_weekly||{}, c=state.current_state||{};
+  const box=el("metrics"); box.replaceChildren(
+    metric("最新收盘",formatNumber(d.close,4),"日期 "+(d.date||"—")),
+    metric("日线中轨",formatNumber(d.boll_mid,4),"上轨 "+formatNumber(d.boll_upper,4)),
+    metric("日线通道位置",c.boll_position_0_1==null?"—":formatPct(c.boll_position_0_1*100),"下轨 "+formatNumber(d.boll_lower,4)),
+    metric("周线状态",w.is_complete?"已完成":"动态周线","最后交易日 "+(w.actual_week_end_trade_date||"—"))
+  );
+}
+function renderState(state) {
+  const c=state.current_state||{}, root=el("state"); root.replaceChildren();
+  [c.weekly_state,c.daily_state,c.shape].filter(Boolean).forEach(t=>{const s=document.createElement("span");s.className="pill";s.textContent=t;root.append(s);});
+  const p=document.createElement("p");
+  p.textContent=[
+    "周线中轨4周变化："+formatPct(c.weekly_mid_slope_4w_pct),
+    "周线中轨8周变化："+formatPct(c.weekly_mid_slope_8w_pct),
+    "收盘相对日线中轨："+formatPct(c.close_vs_daily_mid_pct),
+    "20日收益："+formatPct(c.return_20d_pct)+"；60日收益："+formatPct(c.return_60d_pct),
+    "BOLL通道宽度："+formatPct(c.daily_boll_width_pct)
+  ].join("\n"); root.append(p);
+  const lines=[];
+  lines.push("当前组合："+[c.weekly_state,c.daily_state,c.shape].filter(Boolean).join(" / ")+"。");
+  if(c.weekly_state==="横盘震荡") lines.push("周线中轨变化处于横盘区间，暂不能仅凭日线强势认定中期趋势反转。");
+  else if(c.weekly_state==="上升趋势") lines.push("周线状态偏强，日线回调需结合中轨位置判断是否属于趋势内调整。");
+  else if(c.weekly_state==="下降趋势") lines.push("周线状态偏弱，日线反弹仍需等待周线改善确认。");
+  else lines.push("周线处于转换或混合状态，方向确认度有限。");
+  const stats=state.historical_analogs||{}, base=stats.unconditional?.non_overlapping_forward_statistics||{}, similar=stats.relaxed?.non_overlapping_forward_statistics||{};
+  [5,20,60].forEach(h=>{const a=similar[String(h)],b=base[String(h)];if(a?.sample_count&&b?.sample_count)lines.push(h+"日：相似状态上涨率 "+formatPct(a.up_probability_pct)+"（n="+a.sample_count+"），无条件基准 "+formatPct(b.up_probability_pct)+"（n="+b.sample_count+"）。");});
+  const strict60=stats.strict?.non_overlapping_forward_statistics?.["60"];
+  if(!strict60||strict60.sample_count<10) lines.push("严格相似状态样本较少，不宜据此作强结论。");
+  lines.push("以上是程序规则生成的研究提示，不是ChatGPT独立判断，也不是收益预测。");
+  setText("interpretation",lines.join("\n\n"));
+}
+function renderStats(state) {
+  const levels=state.historical_analogs||{}, names={unconditional:"无条件基准",weekly_only:"仅周线相同",relaxed:"周线+日线相同",strict:"周线+日线+形态相同"};
+  const table=el("stats"); table.replaceChildren();
+  const head=document.createElement("thead"), hr=document.createElement("tr");
+  ["比较层级","期限","样本数","上涨率","平均收益","中位数","平均MAE"].forEach(v=>{const th=document.createElement("th");th.textContent=v;hr.append(th);});head.append(hr);table.append(head);
+  const body=document.createElement("tbody");
+  Object.entries(names).forEach(([key,name])=>[5,10,20,40,60].forEach(h=>{
+    const z=levels[key]?.non_overlapping_forward_statistics?.[String(h)]||{};
+    const tr=document.createElement("tr");
+    [name,h+"日",z.sample_count??0,formatPct(z.up_probability_pct),formatPct(z.mean_return_pct),formatPct(z.median_return_pct),formatPct(z.mean_mae_pct)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+    body.append(tr);
+  }));
+  table.append(body);
+}
+function renderChart(rows) { el("chart").innerHTML=buildChartSvg(rows); }
+async function loadJson(name) { const r=await fetch("./data/159941_SZ/"+name); if(!r.ok) throw new Error(name+" 请求失败（HTTP "+r.status+"）"); return r.json(); }
+async function loadText(name) { const r=await fetch("./data/159941_SZ/"+name); if(!r.ok) throw new Error(name+" 请求失败（HTTP "+r.status+"）"); return r.text(); }
+async function start() {
+  try {
+    const [summary,state,dailyCsv,weeklyCsv]=await Promise.all([loadJson("summary.json"),loadJson("state_analysis.json"),loadText("daily_boll.csv"),loadText("weekly_boll.csv")]);
+    const daily=parseCsv(dailyCsv), weekly=parseCsv(weeklyCsv);
+    if(!daily.length||!weekly.length) throw new Error("行情CSV为空或格式不正确");
+    renderMetrics(summary,state); renderState(state); renderStats(state);
+    setText("updated","数据截至 "+(summary.data_end||"—")+" · "+(summary.daily_rows??daily.length)+" 个日线交易日");
+    renderChart(daily);
+    el("dailyBtn").addEventListener("click",()=>{renderChart(daily);el("dailyBtn").classList.add("active");el("weeklyBtn").classList.remove("active");});
+    el("weeklyBtn").addEventListener("click",()=>{renderChart(weekly);el("weeklyBtn").classList.add("active");el("dailyBtn").classList.remove("active");});
+    setText("method","BOLL 20期、2倍标准差、ddof=0；前复权（adjust=1）。周线由日K按W-FRI聚合，历史状态只使用当时可见数据。历史上涨率是样本频率，不是未来概率保证。不重叠样本减少窗口重叠，但不能消除行情序列相关性。未纳入历史溢价率。");
+  } catch(err) {
+    setText("updated","数据加载失败："+err.message);
+    const msg=document.createElement("p");msg.className="error";msg.textContent="页面未能完整初始化。请检查数据文件是否已部署，或稍后刷新。";
+    el("chart").replaceChildren(msg);
+  }
+}
+if (typeof document !== "undefined") start();
