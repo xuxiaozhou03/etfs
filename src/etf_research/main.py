@@ -1,7 +1,6 @@
 """CLI entry point: fetch, parse, process, calculate, report."""
 import argparse
 import json
-from pathlib import Path
 
 from etf_research.config import DEFAULT_ADJUST, DEFAULT_SECURITY_CODE, OUTPUT_ROOT
 from etf_research.data_source.hongsehuojian import HongsehuojianClient
@@ -31,11 +30,11 @@ def main():
         raise ValueError("接口没有返回可用日K数据")
     daily = add_boll(daily)
     weekly = add_boll(to_weekly(daily))
-    write_outputs(code, {"securityCode": code, "period": "day", "adjust": args.adjust,
-                         "begin": None, "count": None}, daily, weekly, output_dir)
+    write_outputs(code, client.last_request_params, daily, weekly, output_dir)
     print(json.dumps({"status": "ok", "security_code": code, "daily_rows": len(daily),
                       "data_start": str(daily.index.min().date()),
                       "data_end": str(daily.index.max().date()),
+                      "request_params": client.last_request_params,
                       "output": str(output_dir)}, ensure_ascii=False))
 
 
