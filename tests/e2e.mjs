@@ -35,6 +35,8 @@ try{
   if(await page.locator("#stats tbody tr").count()!==20) throw new Error("historical statistics table row count mismatch");
   if(await page.locator("#returnOverview .return-tile").count()!==4) throw new Error("expected four return horizon tiles");
   if(await page.locator("#returnOverview").evaluate(e=>e.closest("section")?.classList.contains("panel"))) throw new Error("return tiles should not have an outer card");
+  if(await page.locator(".kline-section").count()!==2) throw new Error("expected separate daily and weekly K-line sections");
+  if(await page.locator(".kline-section").evaluateAll(es=>es.some(e=>e.classList.contains("panel")||e.closest(".panel")))) throw new Error("K-line charts should not be wrapped in cards");
   if(await page.locator("#statsVisual .visual-card").count()!==3) throw new Error("historical visual cards missing");
   await page.screenshot({path:"artifacts/screenshots/mobile-dashboard.png",fullPage:true});
   const widths=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
