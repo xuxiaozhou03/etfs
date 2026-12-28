@@ -87,7 +87,7 @@ def normalize_records(records: list) -> pd.DataFrame:
             continue
         rows.append(row)
     if not rows:
-        raise ValueError("K线记录中未识别到日期和收盘价字段；请检查 artifacts/raw_response.json 后补充字段映射。")
+        raise ValueError("K线记录中未识别到日期和收盘价字段；请检查 raw_response.json 后补充字段映射。")
     frame = pd.DataFrame(rows)
     frame["date"] = frame["date"].map(parse_date)
     for col in ("open", "high", "low", "close", "volume", "amount"):
