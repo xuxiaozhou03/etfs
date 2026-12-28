@@ -30,7 +30,9 @@ try{
   await page.locator("#weeklyMidChart svg.indicator-svg").waitFor();
   if(await page.locator("#metrics .metric").count()!==4) throw new Error("expected four summary metrics");
   if(await page.locator("#stats tbody tr").count()!==20) throw new Error("historical statistics table row count mismatch");
-  await page.locator("#returnOverview .return-bar").first().waitFor();\n  if(await page.locator("#statsVisual .visual-card").count()!==3) throw new Error("historical visual cards missing");\n  await page.screenshot({path:"artifacts/screenshots/mobile-daily.png",fullPage:true});
+  await page.locator("#returnOverview .return-bar").first().waitFor();
+  if(await page.locator("#statsVisual .visual-card").count()!==3) throw new Error("historical visual cards missing");
+  await page.screenshot({path:"artifacts/screenshots/mobile-daily.png",fullPage:true});
   await page.getByRole("button",{name:"周线"}).click();
   await page.waitForTimeout(150);
   if(!(await page.locator("#weeklyBtn").evaluate(e=>e.classList.contains("active")))) throw new Error("weekly tab did not activate");
