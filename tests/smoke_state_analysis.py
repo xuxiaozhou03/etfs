@@ -25,7 +25,19 @@ def main():
     result = analyze_states(add_boll(frame))
     assert len(result["state_history"]) == len(frame)
     assert result["current_state"]["weekly_state"] != "数据不足"
-    assert set(result["historical_analogs"]) == {"strict", "relaxed"}
+    assert set(result["historical_analogs"]) == {
+        "unconditional", "weekly_only", "relaxed", "strict"
+    }
+    for level in result["historical_analogs"].values():
+        assert "non_overlapping_forward_statistics" in level
+        for horizon, stats in level["non_overlapping_forward_statistics"].items():
+            assert stats["sample_count"] >= 0
+            dates = level["non_overlapping_event_dates"][horizon]
+            positions = [frame.index.get_loc(pd.Timestamp(d)) for d in dates]
+            assert all(
+                positions[j] - positions[j - 1] >= int(horizon)
+                for j in range(1, len(positions))
+            )
     json.dumps(result, ensure_ascii=False, allow_nan=False)
     with tempfile.TemporaryDirectory() as temp:
         write_state_outputs(result, Path(temp))
