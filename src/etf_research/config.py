@@ -1,5 +1,4 @@
 """Shared research configuration."""
-from datetime import date, timedelta
 from pathlib import Path
 
 API_URL = "https://hongsehuojian.com/fundex-quote/line/kline"
@@ -8,9 +7,8 @@ API_URL = "https://hongsehuojian.com/fundex-quote/line/kline"
 DEFAULT_SECURITY_CODE = "159941.SZ"
 
 DEFAULT_ADJUST = 1
-# 采集参数由程序内部维护，CI用户无需填写。
+# 每页最多请求1000条；begin由采集程序动态设置并向历史回溯。
 DEFAULT_KLINE_COUNT = -1000
-DEFAULT_BEGIN_DATE = (date.today() - timedelta(days=5 * 365)).strftime("%Y%m%d")
 
 BOLL_WINDOW = 20
 BOLL_NUM_STD = 2.0
