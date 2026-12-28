@@ -242,6 +242,10 @@ def analyze_states(daily: pd.DataFrame) -> dict:
 
 
 def write_state_outputs(result: dict, output_dir: Path) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(result.get("state_history", [])).to_csv(
+        output_dir / "state_history.csv", encoding="utf-8-sig", index=False
+    )
     (output_dir / "state_analysis.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8"
     )
