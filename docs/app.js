@@ -115,6 +115,33 @@ function renderReturnOverview(daily) {
   }).join("");
 }
 
+function renderChartAnalysis(daily,weekly,state) {
+  const c=state.current_state||{}, d=daily.at(-1)||{}, prev20=daily.at(-21)||{}, prev60=daily.at(-61)||{};
+  const close=Number(d.close), mid=Number(d.boll_mid), upper=Number(d.boll_upper), lower=Number(d.boll_lower);
+  const r20=Number(prev20.close)>0?(close/Number(prev20.close)-1)*100:null;
+  const r60=Number(prev60.close)>0?(close/Number(prev60.close)-1)*100:null;
+  let dailyText="短期方向尚不明确，等待价格与BOLL中轨给出更一致的信号。";
+  if(Number.isFinite(close)&&Number.isFinite(mid)) {
+    if(close>mid && r20>0) dailyText="日线短期偏强：收盘位于BOLL中轨上方，近20个交易日上涨"+formatPct(r20)+"。";
+    else if(close<mid && r20<0) dailyText="日线短期偏弱：收盘位于BOLL中轨下方，近20个交易日下跌"+formatPct(Math.abs(r20))+"。";
+    else if(close>mid) dailyText="日线处于修复状态：价格已回到BOLL中轨上方，但近20日涨幅尚未形成明显的趋势优势。";
+    else dailyText="日线反弹力度仍有限：价格尚未站稳BOLL中轨，短期转强信号不足。";
+    if(Number.isFinite(upper)&&close>=upper) dailyText+=" 当前贴近或突破上轨，短线追高风险增加。";
+    else if(Number.isFinite(lower)&&close<=lower) dailyText+=" 当前贴近或跌破下轨，需留意波动放大与超跌反复。";
+  }
+  if(r60!=null) dailyText+=" 近60个交易日"+(r60>=0?"上涨":"下跌")+formatPct(Math.abs(r60))+"，中短周期方向"+(r20*r60>=0?"暂时一致。":"仍有分歧。");
+  const weeklyState=c.weekly_state||"周线状态待确认";
+  let weeklyText;
+  if(weeklyState==="上升趋势") weeklyText="周线中期偏多，价格中枢呈抬升特征；若日线回落，优先观察是否守住周线中轨。";
+  else if(weeklyState==="下降趋势") weeklyText="周线中期偏弱，价格中枢仍承压；日线反弹暂按弱势修复看待，尚不构成中期反转。";
+  else if(weeklyState==="横盘震荡") weeklyText="周线仍处于横盘震荡，中期方向未确认；日线即使走强，也先视为区间内反弹或修复。";
+  else weeklyText="周线处于趋势转换阶段，中期方向尚未确认，需等待完整周K进一步给出信号。";
+  if(c.weekly_mid_slope_4w_pct!=null) weeklyText+=" 周线中轨近4周变化"+formatPct(c.weekly_mid_slope_4w_pct)+"。";
+  if(weekly.at(-1)?.is_complete===false || weekly.at(-1)?.is_complete==="false") weeklyText+=" 最新一根为未完成周K，本周收盘后再确认。";
+  setText("dailyAnalysis",dailyText);
+  setText("weeklyAnalysis",weeklyText);
+}
+
 function renderState(state) {
   const c=state.current_state||{}, root=el("state"); root.replaceChildren();
   [c.weekly_state,c.daily_state,c.shape].filter(Boolean).forEach(t=>{const s=document.createElement("span");s.className="pill";s.textContent=t;root.append(s);});
@@ -174,7 +201,7 @@ async function start() {
     const [summary,state,dailyCsv,weeklyCsv]=await Promise.all([loadJson("summary.json"),loadJson("state_analysis.json"),loadText("daily_boll.csv"),loadText("weekly_boll.csv")]);
     const daily=parseCsv(dailyCsv), weekly=parseCsv(weeklyCsv);
     if(!daily.length||!weekly.length) throw new Error("行情CSV为空或格式不正确");
-    renderMetrics(summary,daily); renderState(state); renderReturnOverview(daily); renderStats(state); renderIndicatorCharts(daily,weekly);
+    renderMetrics(summary,daily); renderState(state); renderReturnOverview(daily); renderChartAnalysis(daily,weekly,state); renderStats(state); renderIndicatorCharts(daily,weekly);
     setText("updated","数据截至 "+(summary.data_end||"—")+" · "+(summary.daily_rows??daily.length)+" 个日线交易日");
     renderChart(daily,"dailyChart",120,300);
     renderChart(weekly,"weeklyChart",104,260);
