@@ -111,13 +111,6 @@ function renderReturnOverview(state) {
     return '<div class="visual-stat"><strong>'+label+'</strong><div class="return-bar"><span class="zero"></span><span class="'+(n>=0?"positive":"negative")+'" style="width:'+width+'%"></span></div><strong style="text-align:right;color:'+(n>=0?"var(--green)":"var(--red)")+'">'+(n>0?"+":"")+formatPct(n)+'</strong></div>';
   }).join("")+'<div class="note">20日反映短期节奏，60日反映中期方向；两者背离时，不宜只看短期涨幅。</div>';
 }
-function renderReturnOverview(state) {
-  const c=state.current_state||{}, root=el("returnOverview");
-  root.innerHTML=[["20日",c.return_20d_pct],["60日",c.return_60d_pct]].map(([label,value])=>{
-    const n=Number(value)||0, width=Math.min(50,Math.abs(n)/12*50);
-    return '<div class="visual-stat"><strong>'+label+'</strong><div class="return-bar"><span class="zero"></span><span class="'+(n>=0?"positive":"negative")+'" style="width:'+width+'%"></span></div><strong style="text-align:right;color:'+(n>=0?"var(--green)":"var(--red)")+'">'+(n>0?"+":"")+formatPct(n)+'</strong></div>';
-  }).join("")+'<div class="note">20日反映短期节奏，60日反映中期方向；两者背离时，不宜只看短期涨幅。</div>';
-}
 function renderState(state) {
   const c=state.current_state||{}, root=el("state"); root.replaceChildren();
   [c.weekly_state,c.daily_state,c.shape].filter(Boolean).forEach(t=>{const s=document.createElement("span");s.className="pill";s.textContent=t;root.append(s);});
