@@ -13,7 +13,7 @@ function validateBars(rows,dateKey,label){
   let previous="";
   for(let i=0;i<rows.length;i++){
     const r=rows[i], date=r[dateKey];
-    assert.ok(date && /^\\d{4}-\\d{2}-\\d{2}$/.test(date),label+" invalid date at row "+(i+2));
+    assert.ok(date && /^\d{4}-\d{2}-\d{2}$/.test(date),label+" invalid date at row "+(i+2));
     assert.ok(!previous||date>previous,label+" dates not strictly increasing at "+date);
     previous=date;
     for(const k of ["open","high","low","close","volume"]) assert.ok(Number.isFinite(num(r,k))&&num(r,k)>=0,label+" invalid "+k+" at "+date);
