@@ -9,9 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
-import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -135,13 +133,14 @@ def main():
     parser.add_argument("--begin", default=(date.today() - timedelta(days=5 * 365)).strftime("%Y%m%d"))
     parser.add_argument("--period", choices=["day"], default="day")
     parser.add_argument("--adjust", type=int, choices=[0, 1, 2], default=1)
-    parser.add_argument("--output", default="output/159941")
+    parser.add_argument("--output", default=None)
     args = parser.parse_args()
 
-    if args.security_code != DEFAULT_CODE:
-        raise SystemExit(f"本阶段仅允许研究 {DEFAULT_CODE}，收到：{args.security_code}")
-
-    out = Path(args.output)
+    if not re.fullmatch(r"[0-9]{6}\\.(?:SH|SZ)", args.security_code.upper()):
+        raise SystemExit("security-code格式应为6位代码.SH或6位代码.SZ，例如159941.SZ")
+    args.security_code = args.security_code.upper()
+    output_name = args.security_code.replace(".", "_")
+    out = Path(args.output) if args.output else Path("output") / output_name
     out.mkdir(parents=True, exist_ok=True)
     params = {
         "securityCode": args.security_code,
@@ -157,11 +156,6 @@ def main():
         "pro": "RedRocket-PC",
         "pla": "rr_Mac",
     }
-    # Optional private cookie may be configured as a GitHub Actions secret.
-    cookie = os.getenv("REDROCKET_COOKIE", "").strip()
-    if cookie:
-        headers["Cookie"] = cookie
-
     response = requests.get(BASE_URL, params=params, headers=headers, timeout=45)
     response.raise_for_status()
     try:
