@@ -17,3 +17,6 @@ for(const file of required.slice(4)) {
   if(!header.includes("open") || !header.includes("high") || !header.includes("low") || !header.includes("close") || !header.includes("volume") || !header.includes("boll_mid") || !header.includes("boll_upper") || !header.includes("boll_lower")) throw new Error("Invalid CSV header: "+file);
 }
 console.log("Web build validation passed: static assets, JSON schema, CSV headers, and zero CDN chart dependencies.");
+
+import { execFileSync } from "node:child_process";
+execFileSync(process.execPath,["tests/data-acceptance.mjs"],{stdio:"inherit"});
