@@ -28,6 +28,14 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Set up Node.js for web validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build and test research web
+        run: |
+          node --check docs/app.js
+          node --test tests/web.test.mjs
       - name: Validate state research engine
         run: |
           python -m compileall -q src/etf_research
