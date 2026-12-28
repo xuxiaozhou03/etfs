@@ -102,6 +102,15 @@ function renderMetrics(summary, state) {
     metric("周线状态",c.weekly_state||"—", (w.is_complete?"已完成周线":"动态周线")+" · 最后交易日 "+(w.actual_week_end_trade_date||"—"))
   );
 }
+
+function renderReturnOverview(state) {
+  const c=state.current_state||{}, root=el("returnOverview");
+  const items=[["20日",c.return_20d_pct],["60日",c.return_60d_pct]];
+  root.innerHTML=items.map(([label,value])=>{
+    const n=Number(value)||0, width=Math.min(50,Math.abs(n)/12*50);
+    return '<div class="visual-stat"><strong>'+label+'</strong><div class="return-bar"><span class="zero"></span><span class="'+(n>=0?"positive":"negative")+'" style="width:'+width+'%"></span></div><strong style="text-align:right;color:'+(n>=0?"var(--green)":"var(--red)")+'">'+(n>0?"+":"")+formatPct(n)+'</strong></div>';
+  }).join("")+'<div class="note">20日反映短期节奏，60日反映中期方向；两者背离时，不宜只看短期涨幅。</div>';
+}
 function renderState(state) {
   const c=state.current_state||{}, root=el("state"); root.replaceChildren();
   [c.weekly_state,c.daily_state,c.shape].filter(Boolean).forEach(t=>{const s=document.createElement("span");s.className="pill";s.textContent=t;root.append(s);});
@@ -155,7 +164,7 @@ async function start() {
     const [summary,state,dailyCsv,weeklyCsv]=await Promise.all([loadJson("summary.json"),loadJson("state_analysis.json"),loadText("daily_boll.csv"),loadText("weekly_boll.csv")]);
     const daily=parseCsv(dailyCsv), weekly=parseCsv(weeklyCsv);
     if(!daily.length||!weekly.length) throw new Error("行情CSV为空或格式不正确");
-    renderMetrics(summary,state); renderState(state); renderStats(state); renderIndicatorCharts(daily,weekly);
+    renderMetrics(summary,state); renderState(state); renderReturnOverview(state); renderStats(state); renderIndicatorCharts(daily,weekly);
     setText("updated","数据截至 "+(summary.data_end||"—")+" · "+(summary.daily_rows??daily.length)+" 个日线交易日");
     renderChart(daily);
     el("dailyBtn").addEventListener("click",()=>{renderChart(daily);el("dailyBtn").classList.add("active");el("weeklyBtn").classList.remove("active");});
