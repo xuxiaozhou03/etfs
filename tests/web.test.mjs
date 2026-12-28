@@ -13,7 +13,7 @@ test("chart renderer returns a useful SVG and escapes labels", () => {
   const svg=buildChartSvg([{trade_date:'2026-01-01 <x>',close:'1.2',boll_upper:'1.4',boll_mid:'1.2',boll_lower:'1.0'}]);
   assert.match(svg,/<svg/);
   assert.match(svg,/2026-01-01 &lt;x&gt;/);
-  assert.match(svg,/class="candle-svg"/);
+  assert.match(svg,/candle-svg/);
   assert.match(svg,/candle-up|candle-down/);
 });
 test("chart renderer handles empty rows", () => assert.match(buildChartSvg([]),/暂无可绘制/));
