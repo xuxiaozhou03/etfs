@@ -2,12 +2,6 @@ name: ETF K-line and BOLL research
 
 on:
   workflow_dispatch:
-    inputs:
-      security_code:
-        description: "ETF证券代码，例如159941.SZ"
-        required: false
-        type: string
-        default: "159941.SZ"
   schedule:
     - cron: "15 8 * * 1-5"
 
@@ -40,7 +34,7 @@ jobs:
           PYTHONPATH=src python tests/smoke_state_analysis.py
       - name: Fetch K-lines and calculate BOLL
         env:
-          ETF_SECURITY_CODE: ${{ inputs.security_code || '159941.SZ' }}
+          ETF_SECURITY_CODE: "159941.SZ"
         run: python -m etf_research.main
         working-directory: src
       - name: Publish research data into repository
