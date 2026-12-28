@@ -93,24 +93,28 @@ function metric(label, value, sub="") {
   const note=document.createElement("small"); note.textContent=sub;
   box.append(small,strong,note); return box;
 }
-function renderMetrics(summary, state) {
-  const d=summary.latest_daily||{}, w=summary.latest_weekly||{}, c=state.current_state||{};
+function renderMetrics(summary, daily) {
+  const latest=daily.at(-1)||{}, previous=daily.at(-2)||{};
+  const change=Number(previous.close)>0?(Number(latest.close)/Number(previous.close)-1)*100:null;
   const box=el("metrics"); box.replaceChildren(
-    metric("最新收盘",formatNumber(d.close,4),"日期 "+(d.date||"—")),
-    metric("日线中轨",formatNumber(d.boll_mid,4),"上轨 "+formatNumber(d.boll_upper,4)),
-    metric("日线通道位置",c.boll_position_0_1==null?"—":formatPct(c.boll_position_0_1*100),"下轨 "+formatNumber(d.boll_lower,4)),
-    metric("周线状态",c.weekly_state||"—", (w.is_complete?"已完成周线":"动态周线")+" · 最后交易日 "+(w.actual_week_end_trade_date||"—"))
+    metric("最新价",formatNumber(latest.close,4),"收盘价 · "+(latest.trade_date||latest.date||"—")),
+    metric("今日涨跌幅",change==null?"—":(change>0?"+":"")+formatPct(change),"较上一交易日收盘")
   );
+  const changeNode=box.children[1]?.querySelector("strong");
+  if(changeNode&&change!=null) changeNode.style.color=change>=0?"var(--green)":"var(--red)";
 }
 
-function renderReturnOverview(state) {
-  const c=state.current_state||{}, root=el("returnOverview");
-  const items=[["20日",c.return_20d_pct],["60日",c.return_60d_pct]];
-  root.innerHTML=items.map(([label,value])=>{
-    const n=Number(value)||0, width=Math.min(50,Math.abs(n)/12*50);
-    return '<div class="visual-stat"><strong>'+label+'</strong><div class="return-bar"><span class="zero"></span><span class="'+(n>=0?"positive":"negative")+'" style="width:'+width+'%"></span></div><strong style="text-align:right;color:'+(n>=0?"var(--green)":"var(--red)")+'">'+(n>0?"+":"")+formatPct(n)+'</strong></div>';
-  }).join("")+'<div class="note">20日反映短期节奏，60日反映中期方向；两者背离时，不宜只看短期涨幅。</div>';
+function renderReturnOverview(daily) {
+  const root=el("returnOverview"), periods=[["近一周",5],["近一个月",20],["近3个月",60],["近半年",120]];
+  root.innerHTML=periods.map(([label,n])=>{
+    const end=daily.length-1, start=end-n;
+    const first=daily[start], last=daily[end];
+    const pct=first&&Number(first.close)>0?(Number(last.close)/Number(first.close)-1)*100:null;
+    const width=pct==null?0:Math.min(100,Math.abs(pct)/20*100);
+    return '<div class="return-tile"><small>'+label+'</small><strong style="color:'+(pct==null?'var(--muted)':pct>=0?'var(--green)':'var(--red)')+'">'+(pct==null?'—':(pct>0?'+':'')+formatPct(pct))+'</strong><div class="mini-track"><div class="mini-fill" style="width:'+width+'%;background:'+(pct==null?'var(--muted)':pct>=0?'var(--green)':'var(--red)')+'"></div></div></div>';
+  }).join("");
 }
+
 function renderState(state) {
   const c=state.current_state||{}, root=el("state"); root.replaceChildren();
   [c.weekly_state,c.daily_state,c.shape].filter(Boolean).forEach(t=>{const s=document.createElement("span");s.className="pill";s.textContent=t;root.append(s);});
@@ -155,7 +159,7 @@ function renderStats(state) {
   }));
   table.append(body);
 }
-function renderChart(rows) { el("chart").innerHTML=buildChartSvg(rows); }
+function renderChart(rows,target,limit,height) { el(target).innerHTML=buildChartSvg(rows,{limit,height}); }
 function renderIndicatorCharts(daily,weekly) {
   el("widthChart").innerHTML=buildIndicatorSvg(daily,"boll_width_pct","日线BOLL通道宽度变化",{limit:180});
   el("weeklyMidChart").innerHTML=buildIndicatorSvg(weekly,"boll_mid","周线BOLL中轨走势（起点=100）",{limit:104,normalize:true});
@@ -170,16 +174,15 @@ async function start() {
     const [summary,state,dailyCsv,weeklyCsv]=await Promise.all([loadJson("summary.json"),loadJson("state_analysis.json"),loadText("daily_boll.csv"),loadText("weekly_boll.csv")]);
     const daily=parseCsv(dailyCsv), weekly=parseCsv(weeklyCsv);
     if(!daily.length||!weekly.length) throw new Error("行情CSV为空或格式不正确");
-    renderMetrics(summary,state); renderState(state); renderReturnOverview(state); renderStats(state); renderIndicatorCharts(daily,weekly);
+    renderMetrics(summary,daily); renderState(state); renderReturnOverview(daily); renderStats(state); renderIndicatorCharts(daily,weekly);
     setText("updated","数据截至 "+(summary.data_end||"—")+" · "+(summary.daily_rows??daily.length)+" 个日线交易日");
-    renderChart(daily);
-    el("dailyBtn").addEventListener("click",()=>{renderChart(daily);el("dailyBtn").classList.add("active");el("weeklyBtn").classList.remove("active");});
-    el("weeklyBtn").addEventListener("click",()=>{renderChart(weekly);el("weeklyBtn").classList.add("active");el("dailyBtn").classList.remove("active");});
+    renderChart(daily,"dailyChart",120,300);
+    renderChart(weekly,"weeklyChart",104,260);
     setText("method","BOLL 20期、2倍标准差、ddof=0；前复权（adjust=1）。周线由日K按W-FRI聚合，历史状态只使用当时可见数据。历史上涨率是样本频率，不是未来概率保证。不重叠样本减少窗口重叠，但不能消除行情序列相关性。未纳入历史溢价率。");
   } catch(err) {
     setText("updated","数据加载失败："+err.message);
     const msg=document.createElement("p");msg.className="error";msg.textContent="页面未能完整初始化。请检查数据文件是否已部署，或稍后刷新。";
-    el("chart").replaceChildren(msg);
+    el("dailyChart").replaceChildren(msg); el("weeklyChart").replaceChildren(msg.cloneNode(true));
   }
 }
 if (typeof document !== "undefined") start();
