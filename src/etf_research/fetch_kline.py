@@ -34,6 +34,39 @@ def norm_key(value: Any) -> str:
     return re.sub(r"[^a-z0-9\u4e00-\u9fff]", "", str(value).lower())
 
 
+def extract_records(payload: Any) -> list[dict]:
+    """Decode Red Rocket's actual columns/items string payload."""
+    if not isinstance(payload, dict):
+        raise ValueError("接口JSON顶层不是对象")
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        raise ValueError("接口JSON缺少data对象")
+    columns = data.get("columns")
+    items = data.get("items")
+    if isinstance(columns, str) and isinstance(items, str):
+        names = [name.strip() for name in columns.split(",")]
+        records = []
+        for line_no, line in enumerate(items.split(";"), start=1):
+            if not line.strip():
+                continue
+            values = [value.strip() for value in line.split(",")]
+            if len(values) != len(names):
+                raise ValueError(
+                    f"items第{line_no}条记录有{len(values)}列，"
+                    f"但columns声明{len(names)}列；拒绝静默错位解析"
+                )
+            records.append(dict(zip(names, values)))
+        if not records:
+            raise ValueError("data.items为空，没有K线记录")
+        return records
+    # Retain compatibility with a future object-array response, but do not
+    # silently infer positional columns when the documented string schema exists.
+    records = find_record_list(payload)
+    if records is not None:
+        return records
+    raise ValueError("未识别接口K线结构：期望data.columns与data.items字符串")
+
+
 def find_record_list(node: Any) -> list | None:
     """Find the first list of objects that looks like K-line records."""
     if isinstance(node, list):
@@ -167,12 +200,10 @@ def main():
     (out / "raw_response.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    records = find_record_list(payload)
-    if records is None:
-        raise SystemExit(
-            "接口JSON中未识别到K线记录。已保存 raw_response.json；"
-            "请根据实际字段结构调整解析器，当前不会猜测字段。"
-        )
+    try:
+        records = extract_records(payload)
+    except ValueError as exc:
+        raise SystemExit(f"接口K线数据解析失败：{exc}。原始响应已保存。") from exc
 
     daily = normalize_records(records)
     if daily.empty:
