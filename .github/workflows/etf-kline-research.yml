@@ -2,21 +2,6 @@ name: ETF K-line and BOLL research
 
 on:
   workflow_dispatch:
-    inputs:
-      security_code:
-        description: "ETF code, e.g. 159941.SZ or 513500.SH"
-        required: true
-        type: string
-        default: "159941.SZ"
-      adjust:
-        description: "Source adjustment parameter (verify source semantics)"
-        required: false
-        type: choice
-        options:
-          - "1"
-          - "0"
-          - "2"
-        default: "1"
 
 permissions:
   contents: read
@@ -35,12 +20,8 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
-      - name: Fetch available K-lines and calculate BOLL
-        env:
-          SECURITY_CODE: ${{ inputs.security_code }}
-          ADJUST_MODE: ${{ inputs.adjust }}
-        run: |
-          python -m etf_research.main --security-code "$SECURITY_CODE" --adjust "$ADJUST_MODE"
+      - name: Fetch five-year K-lines and calculate BOLL
+        run: python -m etf_research.main
         working-directory: src
       - name: Upload research outputs
         if: always()
