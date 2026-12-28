@@ -25,7 +25,7 @@ export function parseCsv(input) {
 export function buildChartSvg(rows, { width = 900, height = 360, limit = 260 } = {}) {
   const data = rows.slice(-limit).map(r => ({
     date: r.trade_date || r.week_end_trade_date || r.week_label || "",
-    close: Number(r.close), upper: Number(r.boll_upper), mid: Number(r.boll_mid), lower: Number(r.boll_lower)
+    close: r.close == null || r.close === "" ? NaN : Number(r.close), upper: r.boll_upper == null || r.boll_upper === "" ? NaN : Number(r.boll_upper), mid: r.boll_mid == null || r.boll_mid === "" ? NaN : Number(r.boll_mid), lower: r.boll_lower == null || r.boll_lower === "" ? NaN : Number(r.boll_lower)
   })).filter(r => Number.isFinite(r.close));
   if (!data.length) return '<div class="empty">暂无可绘制的行情数据</div>';
   const values = data.flatMap(d => [d.close, d.upper, d.mid, d.lower]).filter(Number.isFinite);
