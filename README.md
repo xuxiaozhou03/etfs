@@ -1,28 +1,19 @@
 # ETF Research
 
-当前研究范围由 `src/etf_research/config.py` 中的 `SECURITY_CODES` 列表决定。默认只研究**广发纳指ETF（159941.SZ）**。先完成历史日K采集、周K聚合和日/周BOLL计算，不自动下单，也不生成未经验证的买卖指令。
-
-## 配置研究标的
-
-打开 `src/etf_research/config.py`，修改 `SECURITY_CODES`：
-
-```python
-SECURITY_CODES = [
-    "159941.SZ",  # 广发纳指ETF
-    # "513100.SH",  # 示例代码，启用前请自行核对证券代码
-]
-```
-
-证券代码由用户在代码中配置。采集起始日期、数量等请求参数由程序内部维护，不需要在CI运行时填写。
+本项目用于ETF历史日K采集、周K聚合和日/周BOLL计算，不自动下单，也不生成未经验证的买卖指令。
 
 ## 运行CI
 
 1. 打开 GitHub 仓库的 **Actions**。
 2. 选择 **ETF K-line and BOLL research**。
-3. 点击 **Run workflow**，无需填写任何参数。
-4. 运行结束后，在该次 workflow run 的 **Artifacts** 下载 `etf-kline-research`。
+3. 点击 **Run workflow**。
+4. 在 `security_code` 文本输入框填写证券代码，例如 `159941.SZ`。这是普通文本框，不是下拉选项；留空时默认使用 `159941.SZ`。
+5. 点击运行。无需填写其他采集参数。
+6. 运行结束后，在该次 workflow run 的 **Artifacts** 下载 `etf-kline-research`。
 
-## 当前内部采集参数
+证券代码输入框接受普通字符串，程序会校验格式（6位数字加.SH或.SZ）。默认值在 `src/etf_research/config.py` 的 `DEFAULT_SECURITY_CODE` 中设置。
+
+## 内部采集参数
 
 - `begin`：程序按运行日往前5年计算。
 - `count=-1000`。
@@ -44,8 +35,6 @@ src/etf_research/
 └── main.py
 ```
 
-各模块分别负责配置、接口请求、响应解析、K线处理、BOLL计算、报告输出；`main.py`负责遍历配置的证券代码并串联流程。
-
 ## 输出文件
 
 输出目录按证券代码区分，包含：
@@ -57,7 +46,6 @@ src/etf_research/
 
 ## 注意事项
 
-- 用户提供的curl示例使用的是 `510300.SH`，项目默认目标为 `159941.SZ`。
 - 程序校验接口返回证券代码与请求代码一致，防止数据串用。
 - 解析器按 `data.columns` 和 `data.items` 解码，并校验每条记录列数。
 - `adjust=1` 暂按示例保留，具体复权语义待核验。
