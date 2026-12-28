@@ -1,0 +1,59 @@
+name: 159941 K-line research
+
+on:
+  workflow_dispatch:
+    inputs:
+      begin:
+        description: "Start date YYYYMMDD (default: about 5 years ago)"
+        required: false
+        type: string
+        default: "20211228"
+      count:
+        description: "K-line count parameter"
+        required: false
+        type: string
+        default: "-1000"
+      adjust:
+        description: "Source adjustment parameter (verify source semantics)"
+        required: false
+        type: choice
+        options:
+          - "1"
+          - "0"
+          - "2"
+        default: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-and-analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Fetch K-lines and calculate BOLL
+        env:
+          REDROCKET_COOKIE: ${{ secrets.REDROCKET_COOKIE }}
+        run: >
+          python src/etf_research/fetch_kline.py
+          --security-code 159941.SZ
+          --begin "${{ inputs.begin }}"
+          --count "${{ inputs.count }}"
+          --adjust "${{ inputs.adjust }}"
+      - name: Upload research outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 159941-kline-research
+          path: output/159941/
+          if-no-files-found: warn
+          retention-days: 30
