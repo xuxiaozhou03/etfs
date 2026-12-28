@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import requests
@@ -32,12 +32,11 @@ class HongsehuojianClient:
         return isinstance(data, dict) and bool(str(data.get("items") or "").strip())
 
     def fetch_all_available(self, security_code: str, adjust: int = 1) -> dict:
-        """Fetch all available daily bars in pages, moving the begin date backward.
+        """Fetch backward in 1000-bar pages until no data or a later-page error.
 
-        The first request is anchored on today. Each subsequent request uses
-        the earliest date returned by the preceding page. Empty data ends the
-        scan. A later-page request/parse error ends pagination but keeps the
-        already collected pages; an initial-page error is raised.
+        The first request uses today's date. Each next request uses the
+        earliest trading date from the preceding page. Overlapping boundary
+        rows are retained here and deduplicated by the normalizer downstream.
         """
         code = self.validate_security_code(security_code)
         headers = {
@@ -51,7 +50,6 @@ class HongsehuojianClient:
         begin = date.today().strftime("%Y%m%d")
         pages: list[dict] = []
         all_records: list[dict] = []
-        seen_dates: set[str] = set()
         self.page_request_params = []
         self.pagination_warnings = []
 
@@ -98,23 +96,18 @@ class HongsehuojianClient:
                 if page_frame.empty:
                     break
 
-                page_dates = [stamp.strftime("%Y%m%d") for stamp in page_frame.index]
-                new_records = 0
-                for record, trade_date in zip(records, page_dates):
-                    if trade_date not in seen_dates:
-                        seen_dates.add(trade_date)
-                        all_records.append(record)
-                        new_records += 1
-
                 pages.append(payload)
-                earliest = min(page_frame.index).strftime("%Y%m%d")
+                all_records.extend(records)
+                earliest = page_frame.index.min().strftime("%Y%m%d")
 
-                # Stop if the API repeats a page or cannot move further back.
-                if new_records == 0 or earliest >= begin:
+                # No older date means the endpoint repeated the same page.
+                if earliest >= begin:
+                    self.pagination_warnings.append(
+                        f"接口在begin={begin}时未返回更早日期，分页停止以避免死循环"
+                    )
                     break
 
-                # Even a short page is not assumed to be the end of history:
-                # request the next older page until the API returns no rows.
+                # A short page is not treated as the end; keep paging backward.
                 begin = earliest
 
             except Exception as exc:
@@ -128,7 +121,6 @@ class HongsehuojianClient:
         if not all_records:
             raise ValueError(f"{code}：接口没有返回任何可用日K数据")
 
-        # Rebuild the standard payload shape consumed by extract_records().
         columns = list(all_records[0].keys())
         items = ";".join(
             ",".join(str(record.get(column, "")) for column in columns)
