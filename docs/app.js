@@ -22,29 +22,48 @@ export function parseCsv(input) {
   );
 }
 
-export function buildChartSvg(rows, { width = 900, height = 360, limit = 260 } = {}) {
+export function buildChartSvg(rows, { width = 960, height = 430, limit = 180 } = {}) {
   const data = rows.slice(-limit).map(r => ({
     date: r.trade_date || r.week_end_trade_date || r.week_label || "",
-    close: r.close == null || r.close === "" ? NaN : Number(r.close), upper: r.boll_upper == null || r.boll_upper === "" ? NaN : Number(r.boll_upper), mid: r.boll_mid == null || r.boll_mid === "" ? NaN : Number(r.boll_mid), lower: r.boll_lower == null || r.boll_lower === "" ? NaN : Number(r.boll_lower)
+    open: r.open == null || r.open === "" ? NaN : Number(r.open),
+    high: r.high == null || r.high === "" ? NaN : Number(r.high),
+    low: r.low == null || r.low === "" ? NaN : Number(r.low),
+    close: r.close == null || r.close === "" ? NaN : Number(r.close),
+    volume: r.volume == null || r.volume === "" ? 0 : Number(r.volume),
+    upper: r.boll_upper == null || r.boll_upper === "" ? NaN : Number(r.boll_upper),
+    mid: r.boll_mid == null || r.boll_mid === "" ? NaN : Number(r.boll_mid),
+    lower: r.boll_lower == null || r.boll_lower === "" ? NaN : Number(r.boll_lower)
   })).filter(r => Number.isFinite(r.close));
   if (!data.length) return '<div class="empty">暂无可绘制的行情数据</div>';
-  const values = data.flatMap(d => [d.close, d.upper, d.mid, d.lower]).filter(Number.isFinite);
-  let min = Math.min(...values), max = Math.max(...values);
-  if (min === max) { min -= 1; max += 1; }
-  const pad = { l: 58, r: 16, t: 18, b: 42 }, pw = width - pad.l - pad.r, ph = height - pad.t - pad.b;
-  const x = i => pad.l + (data.length < 2 ? pw / 2 : i * pw / (data.length - 1));
-  const y = v => pad.t + (max - v) * ph / (max - min);
-  const path = key => data.map((d, i) => Number.isFinite(d[key]) ? (i ? "L" : "M") + x(i).toFixed(2) + "," + y(d[key]).toFixed(2) : "").filter(Boolean).join(" ");
-  const grid = Array.from({length:5}, (_,i) => {
-    const v = min + (max-min)*i/4, yy = y(v);
-    return '<line x1="'+pad.l+'" y1="'+yy+'" x2="'+(width-pad.r)+'" y2="'+yy+'" class="gridline"/><text x="'+(pad.l-8)+'" y="'+(yy+4)+'" text-anchor="end" class="axis">'+v.toFixed(3)+'</text>';
+  const values = data.flatMap(d => [d.low,d.high,d.close,d.upper,d.mid,d.lower]).filter(Number.isFinite);
+  let min=Math.min(...values), max=Math.max(...values);
+  if(min===max){min-=1;max+=1;}
+  const pad={l:62,r:18,t:22,b:34}, volumeHeight=76, gap=18;
+  const priceHeight=height-pad.t-pad.b-volumeHeight-gap, plotWidth=width-pad.l-pad.r;
+  const x=i=>pad.l+(data.length<2?plotWidth/2:i*plotWidth/(data.length-1));
+  const y=v=>pad.t+(max-v)*priceHeight/(max-min);
+  const volumeTop=pad.t+priceHeight+gap, maxVolume=Math.max(1,...data.map(d=>Number.isFinite(d.volume)?d.volume:0));
+  const volumeY=v=>volumeTop+volumeHeight-Math.max(0,v)/maxVolume*(volumeHeight-8);
+  const step=plotWidth/Math.max(1,data.length-1), bodyWidth=Math.max(2,Math.min(10,step*.68));
+  const grid=Array.from({length:5},(_,i)=>{
+    const v=min+(max-min)*i/4, yy=y(v);
+    return '<line x1="'+pad.l+'" y1="'+yy+'" x2="'+(width-pad.r)+'" y2="'+yy+'" class="gridline"/><text x="'+(pad.l-9)+'" y="'+(yy+4)+'" text-anchor="end" class="axis">'+v.toFixed(3)+'</text>';
   }).join("");
-  const ticks = [0, Math.floor((data.length-1)/2), data.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i =>
-    '<text x="'+x(i)+'" y="'+(height-12)+'" text-anchor="middle" class="axis">'+escapeXml(data[i].date)+'</text>'
-  ).join("");
-  const line = (key, cls) => '<path d="'+path(key)+'" class="'+cls+'"/>';
-  return '<svg class="price-svg" role="img" aria-label="收盘价及BOLL通道走势图" viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="xMidYMid meet">'+grid+ticks+
-    line("upper","boll") + line("mid","middle") + line("lower","boll") + line("close","close-line")+'</svg>';
+  const ticks=[0,Math.floor((data.length-1)/2),data.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>'<text x="'+x(i)+'" y="'+(height-8)+'" text-anchor="middle" class="axis">'+escapeXml(data[i].date)+'</text>').join("");
+  const candles=data.map((d,i)=>{
+    const up=Number.isFinite(d.open)&&d.close>=d.open, cls=up?"candle-up":"candle-down";
+    const open=Number.isFinite(d.open)?d.open:d.close, high=Number.isFinite(d.high)?d.high:Math.max(open,d.close), low=Number.isFinite(d.low)?d.low:Math.min(open,d.close);
+    const top=Math.min(y(open),y(d.close)), bodyH=Math.max(1.2,Math.abs(y(open)-y(d.close)));
+    return '<line x1="'+x(i)+'" y1="'+y(high)+'" x2="'+x(i)+'" y2="'+y(low)+'" class="'+cls+'-wick"/>'+
+      '<rect x="'+(x(i)-bodyWidth/2)+'" y="'+top+'" width="'+bodyWidth+'" height="'+bodyH+'" class="'+cls+'"/>'+
+      '<rect x="'+(x(i)-bodyWidth/2)+'" y="'+volumeY(d.volume)+'" width="'+bodyWidth+'" height="'+Math.max(1,volumeTop+volumeHeight-volumeY(d.volume))+'" class="'+cls+'-volume"/>';
+  }).join("");
+  const path=key=>{let active=false;return data.map((d,i)=>{if(!Number.isFinite(d[key])){active=false;return "";}const cmd=(active?"L":"M")+x(i).toFixed(2)+","+y(d[key]).toFixed(2);active=true;return cmd;}).filter(Boolean).join(" ");};
+  const line=(key,cls)=>'<path d="'+path(key)+'" class="'+cls+'"/>';
+  return '<svg class="price-svg candle-svg" role="img" aria-label="OHLC蜡烛图、BOLL通道和成交量" viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="xMidYMid meet">'+grid+
+    '<line x1="'+pad.l+'" y1="'+volumeTop+'" x2="'+(width-pad.r)+'" y2="'+volumeTop+'" class="volume-divider"/>'+
+    '<text x="'+pad.l+'" y="'+(volumeTop+12)+'" class="axis">成交量</text>'+candles+
+    line("upper","boll boll-upper")+line("mid","middle")+line("lower","boll boll-lower")+ticks+'</svg>';
 }
 function escapeXml(v) { return String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c])); }
 export function formatNumber(v, digits=2) { return v == null || v === "" || !Number.isFinite(Number(v)) ? "—" : Number(v).toFixed(digits); }
