@@ -8,16 +8,6 @@ on:
         required: true
         type: string
         default: "159941.SZ"
-      begin:
-        description: "Start date YYYYMMDD"
-        required: false
-        type: string
-        default: "20211228"
-      count:
-        description: "K-line count parameter"
-        required: false
-        type: string
-        default: "-1000"
       adjust:
         description: "Source adjustment parameter (verify source semantics)"
         required: false
@@ -45,18 +35,13 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
-      - name: Fetch K-lines and calculate BOLL
+      - name: Fetch available K-lines and calculate BOLL
         env:
           SECURITY_CODE: ${{ inputs.security_code }}
-          BEGIN_DATE: ${{ inputs.begin }}
-          KLINE_COUNT: ${{ inputs.count }}
           ADJUST_MODE: ${{ inputs.adjust }}
         run: |
-          python src/etf_research/fetch_kline.py \
-            --security-code "$SECURITY_CODE" \
-            --begin "$BEGIN_DATE" \
-            --count "$KLINE_COUNT" \
-            --adjust "$ADJUST_MODE"
+          python -m etf_research.main --security-code "$SECURITY_CODE" --adjust "$ADJUST_MODE"
+        working-directory: src
       - name: Upload research outputs
         if: always()
         uses: actions/upload-artifact@v4
