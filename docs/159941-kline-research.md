@@ -36,13 +36,7 @@
 - `summary.json`：数据范围、记录数、最新指标、限制说明。
 - `daily_report.md`：可供ChatGPT读取的摘要报告。
 
-## 安全
-
-- 不提交 Cookie、浏览器身份标识或其他请求凭证。
-- 若接口确实要求 Cookie，在 GitHub 仓库 Settings → Secrets and variables → Actions 中新增 `REDROCKET_COOKIE`，值只填写 Cookie 字符串，不要写入代码或仓库文件。
-- 先尝试不配置 Cookie 的公开请求。Cookie 可能过期，工作流失败时应先检查接口是否仍允许此请求方式。
-
-## 下一步验收
+## 请求方式\n\n- 当前接口按无需Cookie方式请求，不读取或传递浏览器Cookie。\n- 工作流可手动输入证券代码，格式为六位代码加交易所后缀，例如 `159941.SZ`、`513500.SH`。\n- 输出目录按证券代码自动区分，例如 `output/159941_SZ/`。\n\n## 下一步验收
 
 首次手动运行后，检查 artifact 中的 `raw_response.json`：
 1. 确认接口返回成功且记录日期覆盖预期区间。
