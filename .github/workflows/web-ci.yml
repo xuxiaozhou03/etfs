@@ -1,0 +1,33 @@
+name: ETF research web CI
+
+on:
+  push:
+    paths:
+      - "docs/**"
+      - "tests/web.test.mjs"
+      - "scripts/build-web.mjs"
+      - "package.json"
+      - ".github/workflows/web-ci.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "tests/web.test.mjs"
+      - "scripts/build-web.mjs"
+      - "package.json"
+      - ".github/workflows/web-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  web-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build
+        run: npm run build
+      - name: Unit tests
+        run: npm test
