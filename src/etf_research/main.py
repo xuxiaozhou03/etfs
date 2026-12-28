@@ -35,7 +35,18 @@ def run_research(security_code: str, adjust: int = DEFAULT_ADJUST) -> dict:
 
     daily = add_boll(daily)
     weekly = add_boll(to_weekly(daily))
-    write_outputs(code, client.last_request_params, daily, weekly, output_dir)
+
+    pagination = payload.get("_pagination", {})
+    request_summary = {
+        "securityCode": code,
+        "count": -1000,
+        "period": "day",
+        "adjust": adjust,
+        "pages_fetched": pagination.get("pages_fetched", 1),
+        "page_requests": pagination.get("page_requests", []),
+        "warnings": pagination.get("warnings", []),
+    }
+    write_outputs(code, request_summary, daily, weekly, output_dir)
 
     return {
         "status": "ok",
@@ -43,7 +54,9 @@ def run_research(security_code: str, adjust: int = DEFAULT_ADJUST) -> dict:
         "daily_rows": len(daily),
         "data_start": str(daily.index.min().date()),
         "data_end": str(daily.index.max().date()),
-        "request_params": client.last_request_params,
+        "pages_fetched": pagination.get("pages_fetched", 1),
+        "page_requests": pagination.get("page_requests", []),
+        "pagination_warnings": pagination.get("warnings", []),
         "output": str(output_dir),
     }
 
