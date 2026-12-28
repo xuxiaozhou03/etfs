@@ -195,6 +195,21 @@ def analyze_states(daily: pd.DataFrame) -> dict:
             latest[k] = None
         elif isinstance(v, (np.integer, np.floating)):
             latest[k] = float(v)
+        elif isinstance(v, np.bool_):
+            latest[k] = bool(v)
+    history = []
+    for record in states.reset_index().to_dict(orient="records"):
+        clean = {}
+        for key, value in record.items():
+            if pd.isna(value):
+                clean[key] = None
+            elif isinstance(value, (np.integer, np.floating)):
+                clean[key] = float(value)
+            elif isinstance(value, np.bool_):
+                clean[key] = bool(value)
+            else:
+                clean[key] = value
+        history.append(clean)
     return {
         "methodology": {
             "price_basis": "前复权（adjust=1）",
@@ -208,6 +223,7 @@ def analyze_states(daily: pd.DataFrame) -> dict:
             "overlap_warning": "事件间隔为10个交易日，持有期样本仍可能重叠；统计为描述性历史频率，不是独立试验概率",
         },
         "current_state": latest,
+        "state_history": history,
         "historical_analogs": {
             "strict": {
                 "definition": "周线状态、日线状态、形态三项完全相同",
