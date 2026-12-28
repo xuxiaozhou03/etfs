@@ -27,11 +27,14 @@ try{
   await page.locator("#updated").filter({hasText:"数据截至"}).waitFor({timeout:15000});
   await page.locator("#dailyChart svg.candle-svg").waitFor();
   await page.locator("#weeklyChart svg.candle-svg").waitFor();
+  await page.locator("#dailyAnalysis").filter({hasText:/日线/}).waitFor();
+  await page.locator("#weeklyAnalysis").filter({hasText:/周线/}).waitFor();
   await page.locator("#widthChart svg.indicator-svg").waitFor();
   await page.locator("#weeklyMidChart svg.indicator-svg").waitFor();
   if(await page.locator("#metrics .metric").count()!==2) throw new Error("expected two compact quote metrics");
   if(await page.locator("#stats tbody tr").count()!==20) throw new Error("historical statistics table row count mismatch");
   if(await page.locator("#returnOverview .return-tile").count()!==4) throw new Error("expected four return horizon tiles");
+  if(await page.locator("#returnOverview").evaluate(e=>e.closest("section")?.classList.contains("panel"))) throw new Error("return tiles should not have an outer card");
   if(await page.locator("#statsVisual .visual-card").count()!==3) throw new Error("historical visual cards missing");
   await page.screenshot({path:"artifacts/screenshots/mobile-dashboard.png",fullPage:true});
   const widths=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
