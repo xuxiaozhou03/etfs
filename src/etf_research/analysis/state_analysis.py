@@ -115,9 +115,9 @@ def _wilson(successes: int, n: int, z: float = 1.96):
     return round((center - half) * 100, 2), round((center + half) * 100, 2)
 
 
-def _future_stats(daily: pd.DataFrame, event_indices: list[int]) -> dict:
+def _future_stats(daily: pd.DataFrame, event_indices: list[int], horizons=HORIZONS) -> dict:
     out = {}
-    for horizon in HORIZONS:
+    for horizon in horizons:
         rows = []
         for i in event_indices:
             end = i + horizon
@@ -152,6 +152,21 @@ def _future_stats(daily: pd.DataFrame, event_indices: list[int]) -> dict:
     return out
 
 
+
+def _select_spaced_events(indices: list[int], min_gap: int) -> list[int]:
+    """Greedy chronological event selection with at least min_gap trading days."""
+    chosen, last = [], -10**9
+    for idx in sorted(indices):
+        if idx - last >= min_gap:
+            chosen.append(idx)
+            last = idx
+    return chosen
+
+
+def _index_positions(frame: pd.DataFrame, dates) -> list[int]:
+    return [frame.index.get_loc(pd.Timestamp(x)) for x in dates]
+
+
 def analyze_states(daily: pd.DataFrame) -> dict:
     """Build point-in-time state labels and historical analog statistics."""
     frame = daily.copy().sort_index()
@@ -175,20 +190,42 @@ def analyze_states(daily: pd.DataFrame) -> dict:
     relaxed = valid[(valid["weekly_state"] == current["weekly_state"]) &
                     (valid["daily_state"] == current["daily_state"])]
     current_date = frame.index[-1]
-    strict = strict[pd.to_datetime(strict.index) < current_date]
-    relaxed = relaxed[pd.to_datetime(relaxed.index) < current_date]
+    # Exclude the current observation: its forward returns are not yet known.
+    prior = valid[pd.to_datetime(valid.index) < current_date]
+    level_matches = {
+        "unconditional": prior,
+        "weekly_only": prior[prior["weekly_state"] == current["weekly_state"]],
+        "relaxed": prior[(prior["weekly_state"] == current["weekly_state"]) &
+                         (prior["daily_state"] == current["daily_state"])],
+        "strict": prior[(prior[keys] == current[keys]).all(axis=1)],
+    }
 
-    def independent_events(matches: pd.DataFrame) -> list[int]:
-        candidates = [frame.index.get_loc(pd.Timestamp(x)) for x in matches.index]
-        chosen, last = [], -10**9
-        for idx in candidates:
-            if idx - last >= EVENT_GAP:
-                chosen.append(idx)
-                last = idx
-        return chosen
+    def build_level(matches: pd.DataFrame) -> dict:
+        candidates = _index_positions(frame, matches.index)
+        clustered_events = _select_spaced_events(candidates, EVENT_GAP)
+        nonoverlap_stats = {}
+        nonoverlap_dates = {}
+        for horizon in HORIZONS:
+            selected = _select_spaced_events(candidates, horizon)
+            key = str(horizon)
+            nonoverlap_stats[key] = _future_stats(frame, selected, (horizon,))[key]
+            nonoverlap_dates[key] = [
+                frame.index[i].strftime("%Y-%m-%d") for i in selected
+                if i + horizon < len(frame)
+            ]
+        return {
+            "raw_match_count": len(matches),
+            "event_count": len(clustered_events),
+            "dates": [frame.index[i].strftime("%Y-%m-%d")
+                      for i in clustered_events[-100:]],
+            "forward_statistics": _future_stats(frame, clustered_events),
+            "non_overlapping_forward_statistics": nonoverlap_stats,
+            "non_overlapping_event_dates": nonoverlap_dates,
+        }
 
-    strict_events = independent_events(strict)
-    relaxed_events = independent_events(relaxed)
+    levels = {name: build_level(matches) for name, matches in level_matches.items()}
+    strict_events = _select_spaced_events(_index_positions(frame, level_matches["strict"].index), EVENT_GAP)
+    relaxed_events = _select_spaced_events(_index_positions(frame, level_matches["relaxed"].index), EVENT_GAP)
     latest = current.to_dict()
     for k, v in list(latest.items()):
         if pd.isna(v):
@@ -220,23 +257,22 @@ def analyze_states(daily: pd.DataFrame) -> dict:
             "historical_event_spacing_trading_days": EVENT_GAP,
             "forward_horizons_trading_days": list(HORIZONS),
             "probability_definition": "未来收盘收益>0的样本占比；95% Wilson区间",
-            "overlap_warning": "事件间隔为10个交易日，持有期样本仍可能重叠；统计为描述性历史频率，不是独立试验概率",
+            "comparison_levels": {
+                "unconditional": "全部可用历史状态日，不附加状态条件",
+                "weekly_only": "仅要求周线状态与当前相同",
+                "relaxed": "周线和日线状态与当前相同",
+                "strict": "周线、日线和形态均与当前相同"
+            },
+            "non_overlap_method": "对每个持有期限H分别按时间顺序选取事件，事件索引至少间隔H个交易日；每个期限样本数因此可能不同",
+            "overlap_warning": "10日间隔事件统计的未来收益窗口可能重叠；Wilson区间仅为描述性参考。期限不重叠样本减少窗口重叠，但不能消除行情序列相关性，也不构成独立试验",
         },
         "current_state": latest,
         "state_history": history,
         "historical_analogs": {
-            "strict": {
-                "definition": "周线状态、日线状态、形态三项完全相同",
-                "raw_match_count": len(strict), "event_count": len(strict_events),
-                "dates": [frame.index[i].strftime("%Y-%m-%d") for i in strict_events[-30:]],
-                "forward_statistics": _future_stats(frame, strict_events),
-            },
-            "relaxed": {
-                "definition": "周线状态和日线状态相同，不要求形态相同",
-                "raw_match_count": len(relaxed), "event_count": len(relaxed_events),
-                "dates": [frame.index[i].strftime("%Y-%m-%d") for i in relaxed_events[-30:]],
-                "forward_statistics": _future_stats(frame, relaxed_events),
-            },
+            "unconditional": {"definition": "全部可用历史状态日，不附加状态条件", **levels["unconditional"]},
+            "weekly_only": {"definition": "仅要求周线状态与当前相同", **levels["weekly_only"]},
+            "relaxed": {"definition": "周线和日线状态相同，不要求形态相同", **levels["relaxed"]},
+            "strict": {"definition": "周线状态、日线状态、形态三项完全相同", **levels["strict"]},
         },
     }
 
