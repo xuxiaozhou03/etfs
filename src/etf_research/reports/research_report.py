@@ -86,24 +86,47 @@ def write_outputs(code: str, request_params: dict, daily: pd.DataFrame,
             f"- 日线BOLL通道位置：{state.get('boll_position_0_1')}",
             "", "## 历史相似状态统计", "",
         ]
-        for level, label in (("strict", "严格相似（周线+日线+形态）"),
-                             ("relaxed", "宽松相似（周线+日线）")):
+        level_labels = (
+            ("unconditional", "无条件基准（全部历史状态日）"),
+            ("weekly_only", "仅周线状态相同"),
+            ("relaxed", "周线+日线状态相同"),
+            ("strict", "周线+日线+形态均相同"),
+        )
+        lines += [
+            "| 比较层级 | 事件数（10日间隔） | 5日上涨率 | 20日上涨率 | 60日上涨率 |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for level, label in level_labels:
             analog = state_result["historical_analogs"][level]
-            lines += [f"### {label}", "",
-                      f"- 原始匹配数：{analog['raw_match_count']}",
-                      f"- 间隔去重后事件数：{analog['event_count']}", ""]
-            for horizon, stats in analog["forward_statistics"].items():
+            stats = analog["forward_statistics"]
+            vals = []
+            for horizon in ("5", "20", "60"):
+                item = stats[horizon]
+                vals.append(f"{item.get('up_probability_pct', 'N/A')}%" if item.get("sample_count") else "N/A")
+            lines.append(
+                f"| {label} | {analog['event_count']} | {vals[0]} | {vals[1]} | {vals[2]} |"
+            )
+        lines += ["", "### 各期限不重叠样本（每个期限单独去重）", ""]
+        for level, label in level_labels:
+            analog = state_result["historical_analogs"][level]
+            lines += [f"#### {label}", "",
+                      "| 持有期 | 不重叠样本数 | 上涨率 | 平均收益 | 中位数收益 | 平均MAE |",
+                      "|---:|---:|---:|---:|---:|---:|"]
+            for horizon, stats in analog["non_overlapping_forward_statistics"].items():
                 if stats.get("sample_count"):
                     lines.append(
-                        f"- {horizon}日：样本{stats['sample_count']}次，"
-                        f"上涨概率{stats['up_probability_pct']}%，"
-                        f"平均收益{stats['mean_return_pct']}%，"
-                        f"中位数收益{stats['median_return_pct']}%，"
-                        f"平均最大不利波动{stats['mean_mae_pct']}%。"
+                        f"| {horizon}日 | {stats['sample_count']} | "
+                        f"{stats['up_probability_pct']}% | {stats['mean_return_pct']}% | "
+                        f"{stats['median_return_pct']}% | {stats['mean_mae_pct']}% |"
                     )
                 else:
-                    lines.append(f"- {horizon}日：有效样本不足。")
+                    lines.append(f"| {horizon}日 | 0 | N/A | N/A | N/A | N/A |")
             lines.append("")
+        lines += [
+            "注：10日间隔样本的未来窗口仍可能重叠；不重叠样本按每个持有期分别筛选。"
+            "不重叠不代表统计独立，样本较少时不应将上涨率理解为可靠预测概率。",
+            "",
+        ]
         lines += ["完整字段、样本日期、统计口径和置信区间见 state_analysis.json。"]
     lines += ["", "## 数据限制", *[f"- {x}" for x in summary["limitations"]]]
     (output_dir / "daily_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
