@@ -31,19 +31,19 @@
     "weekly_state": "横盘震荡",
     "daily_state": "中轨上方强势运行",
     "shape": "中期调整后的短期修复",
-    "boll_position_0_1": 0.8052109694000817,
-    "close_vs_daily_mid_pct": 3.412420833727192,
-    "daily_boll_width_pct": 11.18053142203439,
-    "return_20d_pct": 2.562500000000001,
-    "return_60d_pct": -3.3568904593639592,
-    "drawdown_from_60d_high_pct": -8.579387186629518,
-    "rise_from_60d_low_pct": 11.937244201909959,
+    "boll_position_0_1": 0.8322782257569685,
+    "close_vs_daily_mid_pct": 3.892836928495047,
+    "daily_boll_width_pct": 11.715594422796489,
+    "return_20d_pct": 4.09577819785758,
+    "return_60d_pct": -3.2786885245901676,
+    "drawdown_from_60d_high_pct": -7.966573816155986,
+    "rise_from_60d_low_pct": 12.687585266029998,
     "crossed_above_mid_today": false,
     "crossed_below_mid_today": false,
-    "weekly_mid": 1.6427,
-    "weekly_mid_slope_4w_pct": -0.3609013435234787,
-    "weekly_mid_slope_8w_pct": -0.6351318654730154,
-    "weekly_close_vs_mid_pct": -0.10348815973701964
+    "weekly_mid": 1.64325,
+    "weekly_mid_slope_4w_pct": -0.3275407151305476,
+    "weekly_mid_slope_8w_pct": -0.6018630534720515,
+    "weekly_close_vs_mid_pct": 0.5324813631522707
   },
   "state_history": [
     {
@@ -52979,12 +52979,31 @@
       "weekly_mid_slope_4w_pct": -0.3609013435234787,
       "weekly_mid_slope_8w_pct": -0.6351318654730154,
       "weekly_close_vs_mid_pct": -0.10348815973701964
+    },
+    {
+      "trade_date": "2026-12-29",
+      "weekly_state": "横盘震荡",
+      "daily_state": "中轨上方强势运行",
+      "shape": "中期调整后的短期修复",
+      "boll_position_0_1": 0.8322782257569685,
+      "close_vs_daily_mid_pct": 3.892836928495047,
+      "daily_boll_width_pct": 11.715594422796489,
+      "return_20d_pct": 4.09577819785758,
+      "return_60d_pct": -3.2786885245901676,
+      "drawdown_from_60d_high_pct": -7.966573816155986,
+      "rise_from_60d_low_pct": 12.687585266029998,
+      "crossed_above_mid_today": false,
+      "crossed_below_mid_today": false,
+      "weekly_mid": 1.64325,
+      "weekly_mid_slope_4w_pct": -0.3275407151305476,
+      "weekly_mid_slope_8w_pct": -0.6018630534720515,
+      "weekly_close_vs_mid_pct": 0.5324813631522707
     }
   ],
   "historical_analogs": {
     "unconditional": {
       "definition": "全部可用历史状态日，不附加状态条件",
-      "raw_match_count": 2658,
+      "raw_match_count": 2659,
       "event_count": 266,
       "dates": [
         "2022-11-16",
@@ -54325,7 +54344,7 @@
     },
     "weekly_only": {
       "definition": "仅要求周线状态与当前相同",
-      "raw_match_count": 200,
+      "raw_match_count": 201,
       "event_count": 27,
       "dates": [
         "2016-01-18",
@@ -54668,7 +54687,7 @@
     },
     "relaxed": {
       "definition": "周线和日线状态相同，不要求形态相同",
-      "raw_match_count": 101,
+      "raw_match_count": 102,
       "event_count": 18,
       "dates": [
         "2016-02-17",
@@ -54965,7 +54984,7 @@
     },
     "strict": {
       "definition": "周线状态、日线状态、形态三项完全相同",
-      "raw_match_count": 30,
+      "raw_match_count": 31,
       "event_count": 6,
       "dates": [
         "2016-03-07",
