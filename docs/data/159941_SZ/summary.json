@@ -12,21 +12,21 @@
       {
         "securityCode": "159941.SZ",
         "count": -1000,
-        "begin": "20261229",
+        "begin": "20261230",
         "period": "day",
         "adjust": 1
       },
       {
         "securityCode": "159941.SZ",
         "count": -1000,
-        "begin": "20221116",
+        "begin": "20221117",
         "period": "day",
         "adjust": 1
       },
       {
         "securityCode": "159941.SZ",
         "count": -1000,
-        "begin": "20181008",
+        "begin": "20181009",
         "period": "day",
         "adjust": 1
       },
@@ -43,8 +43,8 @@
     ]
   },
   "data_start": "2015-07-13",
-  "data_end": "2026-12-29",
-  "daily_rows": 2787,
+  "data_end": "2026-12-30",
+  "daily_rows": 2788,
   "weekly_rows": 587,
   "boll": {
     "window": 20,
@@ -52,20 +52,20 @@
     "std_ddof": 0
   },
   "latest_daily": {
-    "date": "2026-12-29",
-    "close": 1.652,
-    "boll_mid": 1.5901,
-    "boll_upper": 1.6832448334584436,
-    "boll_lower": 1.4969551665415566
+    "date": "2026-12-30",
+    "close": 1.641,
+    "boll_mid": 1.59275,
+    "boll_upper": 1.6884847899146451,
+    "boll_lower": 1.497015210085355
   },
   "latest_weekly": {
     "week_label": "2027-01-01",
-    "actual_week_end_trade_date": "2026-12-29",
+    "actual_week_end_trade_date": "2026-12-30",
     "is_complete": false,
-    "close": 1.652,
-    "boll_mid": 1.64325,
-    "boll_upper": 1.777233394493487,
-    "boll_lower": 1.5092666055065131
+    "close": 1.641,
+    "boll_mid": 1.6427,
+    "boll_upper": 1.7766255016790955,
+    "boll_lower": 1.5087744983209046
   },
   "collection_note": "本次按begin/count分页回溯；数据起点为接口本次可返回的最早日期，不能仅凭分页停止证明覆盖全部上市历史。",
   "limitations": [
