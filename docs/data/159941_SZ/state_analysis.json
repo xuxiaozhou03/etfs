@@ -30,20 +30,20 @@
   "current_state": {
     "weekly_state": "横盘震荡",
     "daily_state": "中轨上方强势运行",
-    "shape": "中期调整后的短期修复",
-    "boll_position_0_1": 0.7519982549866069,
-    "close_vs_daily_mid_pct": 3.0293517501177147,
-    "daily_boll_width_pct": 12.021320347153667,
-    "return_20d_pct": 3.3375314861460836,
-    "return_60d_pct": -5.417867435158508,
-    "drawdown_from_60d_high_pct": -8.579387186629518,
-    "rise_from_60d_low_pct": 11.937244201909959,
+    "shape": "趋势转换/混合形态",
+    "boll_position_0_1": 0.6372417514568711,
+    "close_vs_daily_mid_pct": 1.659816133789338,
+    "daily_boll_width_pct": 12.09410486364238,
+    "return_20d_pct": 0.9975062344139696,
+    "return_60d_pct": -7.216494845360821,
+    "drawdown_from_60d_high_pct": -9.749303621169902,
+    "rise_from_60d_low_pct": 10.504774897680779,
     "crossed_above_mid_today": false,
     "crossed_below_mid_today": false,
-    "weekly_mid": 1.6427,
-    "weekly_mid_slope_4w_pct": -0.3609013435234787,
-    "weekly_mid_slope_8w_pct": -0.6351318654730154,
-    "weekly_close_vs_mid_pct": -0.10348815973701964
+    "weekly_mid": 1.6416499999999998,
+    "weekly_mid_slope_4w_pct": -0.42458981590999256,
+    "weekly_mid_slope_8w_pct": -0.6986450520203302,
+    "weekly_close_vs_mid_pct": -1.3187951146712007
   },
   "state_history": [
     {
@@ -53017,15 +53017,33 @@
       "weekly_mid_slope_4w_pct": -0.3609013435234787,
       "weekly_mid_slope_8w_pct": -0.6351318654730154,
       "weekly_close_vs_mid_pct": -0.10348815973701964
+    },
+    {
+      "trade_date": "2026-12-31",
+      "weekly_state": "横盘震荡",
+      "daily_state": "中轨上方强势运行",
+      "shape": "趋势转换/混合形态",
+      "boll_position_0_1": 0.6372417514568711,
+      "close_vs_daily_mid_pct": 1.659816133789338,
+      "daily_boll_width_pct": 12.09410486364238,
+      "return_20d_pct": 0.9975062344139696,
+      "return_60d_pct": -7.216494845360821,
+      "drawdown_from_60d_high_pct": -9.749303621169902,
+      "rise_from_60d_low_pct": 10.504774897680779,
+      "crossed_above_mid_today": false,
+      "crossed_below_mid_today": false,
+      "weekly_mid": 1.6416499999999998,
+      "weekly_mid_slope_4w_pct": -0.42458981590999256,
+      "weekly_mid_slope_8w_pct": -0.6986450520203302,
+      "weekly_close_vs_mid_pct": -1.3187951146712007
     }
   ],
   "historical_analogs": {
     "unconditional": {
       "definition": "全部可用历史状态日，不附加状态条件",
-      "raw_match_count": 2660,
-      "event_count": 266,
+      "raw_match_count": 2661,
+      "event_count": 267,
       "dates": [
-        "2022-11-16",
         "2022-11-30",
         "2022-12-14",
         "2022-12-28",
@@ -53124,7 +53142,8 @@
         "2026-11-04",
         "2026-11-18",
         "2026-12-02",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-30"
       ],
       "forward_statistics": {
         "5": {
@@ -54366,7 +54385,7 @@
     },
     "weekly_only": {
       "definition": "仅要求周线状态与当前相同",
-      "raw_match_count": 202,
+      "raw_match_count": 203,
       "event_count": 27,
       "dates": [
         "2016-01-18",
@@ -54709,7 +54728,7 @@
     },
     "relaxed": {
       "definition": "周线和日线状态相同，不要求形态相同",
-      "raw_match_count": 103,
+      "raw_match_count": 104,
       "event_count": 18,
       "dates": [
         "2016-02-17",
@@ -54751,21 +54770,21 @@
           "worst_mae_pct": -3.063
         },
         "10": {
-          "sample_count": 17,
-          "up_count": 12,
+          "sample_count": 18,
+          "up_count": 13,
           "down_count": 5,
           "flat_count": 0,
-          "up_probability_pct": 70.59,
+          "up_probability_pct": 72.22,
           "up_probability_wilson_95_pct": [
-            46.87,
-            86.72
+            49.13,
+            87.5
           ],
-          "mean_return_pct": 1.075,
-          "median_return_pct": 0.847,
+          "mean_return_pct": 1.203,
+          "median_return_pct": 1.037,
           "best_return_pct": 11.013,
           "worst_return_pct": -3.687,
-          "mean_mfe_pct": 2.989,
-          "mean_mae_pct": -2.153,
+          "mean_mfe_pct": 3.213,
+          "mean_mae_pct": -1.994,
           "worst_mae_pct": -6.25
         },
         "20": {
@@ -54843,21 +54862,21 @@
           "worst_mae_pct": -5.386
         },
         "10": {
-          "sample_count": 17,
-          "up_count": 12,
+          "sample_count": 18,
+          "up_count": 13,
           "down_count": 5,
           "flat_count": 0,
-          "up_probability_pct": 70.59,
+          "up_probability_pct": 72.22,
           "up_probability_wilson_95_pct": [
-            46.87,
-            86.72
+            49.13,
+            87.5
           ],
-          "mean_return_pct": 1.075,
-          "median_return_pct": 0.847,
+          "mean_return_pct": 1.203,
+          "median_return_pct": 1.037,
           "best_return_pct": 11.013,
           "worst_return_pct": -3.687,
-          "mean_mfe_pct": 2.989,
-          "mean_mae_pct": -2.153,
+          "mean_mfe_pct": 3.213,
+          "mean_mae_pct": -1.994,
           "worst_mae_pct": -6.25
         },
         "20": {
@@ -54963,7 +54982,8 @@
           "2021-02-03",
           "2022-11-14",
           "2025-07-14",
-          "2026-11-30"
+          "2026-11-30",
+          "2026-12-17"
         ],
         "20": [
           "2016-02-17",
@@ -55006,235 +55026,263 @@
     },
     "strict": {
       "definition": "周线状态、日线状态、形态三项完全相同",
-      "raw_match_count": 32,
-      "event_count": 6,
+      "raw_match_count": 37,
+      "event_count": 12,
       "dates": [
-        "2016-03-07",
-        "2016-03-21",
-        "2018-05-02",
-        "2020-04-13",
-        "2022-11-14",
-        "2026-12-18"
+        "2016-02-23",
+        "2016-03-08",
+        "2016-06-15",
+        "2017-07-17",
+        "2017-07-31",
+        "2017-09-04",
+        "2017-09-19",
+        "2017-10-11",
+        "2017-10-25",
+        "2018-04-24",
+        "2020-04-20",
+        "2026-12-03"
       ],
       "forward_statistics": {
         "5": {
-          "sample_count": 6,
-          "up_count": 3,
-          "down_count": 2,
+          "sample_count": 12,
+          "up_count": 5,
+          "down_count": 6,
           "flat_count": 1,
-          "up_probability_pct": 50.0,
+          "up_probability_pct": 41.67,
           "up_probability_wilson_95_pct": [
-            18.76,
-            81.24
+            19.33,
+            68.05
           ],
-          "mean_return_pct": 2.787,
-          "median_return_pct": 1.594,
-          "best_return_pct": 8.59,
-          "worst_return_pct": -0.84,
-          "mean_mfe_pct": 3.689,
-          "mean_mae_pct": -0.74,
-          "worst_mae_pct": -2.542
+          "mean_return_pct": 0.087,
+          "median_return_pct": -0.207,
+          "best_return_pct": 3.939,
+          "worst_return_pct": -3.055,
+          "mean_mfe_pct": 1.409,
+          "mean_mae_pct": -1.935,
+          "worst_mae_pct": -5.071
         },
         "10": {
-          "sample_count": 5,
-          "up_count": 5,
-          "down_count": 0,
+          "sample_count": 12,
+          "up_count": 8,
+          "down_count": 4,
           "flat_count": 0,
-          "up_probability_pct": 100.0,
+          "up_probability_pct": 66.67,
           "up_probability_wilson_95_pct": [
-            56.55,
-            100.0
+            39.06,
+            86.19
           ],
-          "mean_return_pct": 3.772,
-          "median_return_pct": 0.847,
-          "best_return_pct": 11.013,
-          "worst_return_pct": 0.42,
-          "mean_mfe_pct": 5.035,
-          "mean_mae_pct": -1.341,
-          "worst_mae_pct": -2.542
+          "mean_return_pct": 1.355,
+          "median_return_pct": 1.235,
+          "best_return_pct": 8.114,
+          "worst_return_pct": -2.307,
+          "mean_mfe_pct": 3.214,
+          "mean_mae_pct": -2.526,
+          "worst_mae_pct": -6.484
         },
         "20": {
-          "sample_count": 5,
-          "up_count": 4,
-          "down_count": 1,
+          "sample_count": 12,
+          "up_count": 10,
+          "down_count": 2,
           "flat_count": 0,
-          "up_probability_pct": 80.0,
+          "up_probability_pct": 83.33,
           "up_probability_wilson_95_pct": [
-            37.55,
-            96.38
+            55.2,
+            95.3
           ],
-          "mean_return_pct": 3.608,
-          "median_return_pct": 2.101,
-          "best_return_pct": 11.233,
-          "worst_return_pct": -2.652,
-          "mean_mfe_pct": 7.529,
-          "mean_mae_pct": -1.716,
-          "worst_mae_pct": -2.964
+          "mean_return_pct": 2.722,
+          "median_return_pct": 2.324,
+          "best_return_pct": 6.288,
+          "worst_return_pct": -2.454,
+          "mean_mfe_pct": 5.013,
+          "mean_mae_pct": -2.604,
+          "worst_mae_pct": -6.484
         },
         "40": {
-          "sample_count": 5,
-          "up_count": 2,
-          "down_count": 3,
-          "flat_count": 0,
-          "up_probability_pct": 40.0,
+          "sample_count": 11,
+          "up_count": 8,
+          "down_count": 2,
+          "flat_count": 1,
+          "up_probability_pct": 72.73,
           "up_probability_wilson_95_pct": [
-            11.76,
-            76.93
+            43.43,
+            90.25
           ],
-          "mean_return_pct": 4.621,
-          "median_return_pct": -0.847,
-          "best_return_pct": 20.705,
-          "worst_return_pct": -6.084,
-          "mean_mfe_pct": 10.666,
-          "mean_mae_pct": -2.841,
-          "worst_mae_pct": -7.332
+          "mean_return_pct": 5.274,
+          "median_return_pct": 6.522,
+          "best_return_pct": 13.545,
+          "worst_return_pct": -2.147,
+          "mean_mfe_pct": 8.798,
+          "mean_mae_pct": -2.363,
+          "worst_mae_pct": -5.071
         },
         "60": {
-          "sample_count": 5,
-          "up_count": 5,
+          "sample_count": 11,
+          "up_count": 11,
           "down_count": 0,
           "flat_count": 0,
           "up_probability_pct": 100.0,
           "up_probability_wilson_95_pct": [
-            56.55,
+            74.12,
             100.0
           ],
-          "mean_return_pct": 11.445,
-          "median_return_pct": 3.814,
-          "best_return_pct": 29.515,
-          "worst_return_pct": 0.84,
-          "mean_mfe_pct": 13.312,
-          "mean_mae_pct": -2.841,
-          "worst_mae_pct": -7.332
+          "mean_return_pct": 8.313,
+          "median_return_pct": 8.075,
+          "best_return_pct": 18.156,
+          "worst_return_pct": 1.242,
+          "mean_mfe_pct": 10.555,
+          "mean_mae_pct": -2.363,
+          "worst_mae_pct": -5.071
         }
       },
       "non_overlapping_forward_statistics": {
         "5": {
-          "sample_count": 8,
-          "up_count": 5,
-          "down_count": 2,
+          "sample_count": 15,
+          "up_count": 7,
+          "down_count": 7,
           "flat_count": 1,
-          "up_probability_pct": 62.5,
+          "up_probability_pct": 46.67,
           "up_probability_wilson_95_pct": [
-            30.57,
-            86.32
+            24.81,
+            69.88
           ],
-          "mean_return_pct": 2.76,
-          "median_return_pct": 2.018,
-          "best_return_pct": 8.59,
-          "worst_return_pct": -0.84,
-          "mean_mfe_pct": 3.67,
-          "mean_mae_pct": -1.279,
-          "worst_mae_pct": -4.098
+          "mean_return_pct": 0.175,
+          "median_return_pct": 0.0,
+          "best_return_pct": 3.647,
+          "worst_return_pct": -3.055,
+          "mean_mfe_pct": 1.453,
+          "mean_mae_pct": -1.551,
+          "worst_mae_pct": -5.071
         },
         "10": {
-          "sample_count": 5,
-          "up_count": 5,
-          "down_count": 0,
+          "sample_count": 12,
+          "up_count": 8,
+          "down_count": 4,
           "flat_count": 0,
-          "up_probability_pct": 100.0,
+          "up_probability_pct": 66.67,
           "up_probability_wilson_95_pct": [
-            56.55,
-            100.0
+            39.06,
+            86.19
           ],
-          "mean_return_pct": 3.772,
-          "median_return_pct": 0.847,
-          "best_return_pct": 11.013,
-          "worst_return_pct": 0.42,
-          "mean_mfe_pct": 5.035,
-          "mean_mae_pct": -1.341,
-          "worst_mae_pct": -2.542
+          "mean_return_pct": 1.355,
+          "median_return_pct": 1.235,
+          "best_return_pct": 8.114,
+          "worst_return_pct": -2.307,
+          "mean_mfe_pct": 3.214,
+          "mean_mae_pct": -2.526,
+          "worst_mae_pct": -6.484
         },
         "20": {
-          "sample_count": 4,
-          "up_count": 3,
+          "sample_count": 8,
+          "up_count": 7,
           "down_count": 1,
           "flat_count": 0,
-          "up_probability_pct": 75.0,
+          "up_probability_pct": 87.5,
           "up_probability_wilson_95_pct": [
-            30.06,
-            95.44
+            52.91,
+            97.76
           ],
-          "mean_return_pct": 3.985,
-          "median_return_pct": 3.679,
-          "best_return_pct": 11.233,
-          "worst_return_pct": -2.652,
-          "mean_mfe_pct": 8.886,
-          "mean_mae_pct": -1.724,
-          "worst_mae_pct": -2.964
+          "mean_return_pct": 3.168,
+          "median_return_pct": 3.364,
+          "best_return_pct": 6.288,
+          "worst_return_pct": -0.621,
+          "mean_mfe_pct": 5.634,
+          "mean_mae_pct": -3.076,
+          "worst_mae_pct": -6.484
         },
         "40": {
-          "sample_count": 4,
-          "up_count": 2,
-          "down_count": 2,
+          "sample_count": 6,
+          "up_count": 5,
+          "down_count": 1,
           "flat_count": 0,
-          "up_probability_pct": 50.0,
+          "up_probability_pct": 83.33,
           "up_probability_wilson_95_pct": [
-            15.0,
-            85.0
+            43.65,
+            96.99
           ],
-          "mean_return_pct": 6.197,
-          "median_return_pct": 5.084,
-          "best_return_pct": 20.705,
-          "worst_return_pct": -6.084,
-          "mean_mfe_pct": 12.387,
-          "mean_mae_pct": -2.816,
-          "worst_mae_pct": -7.332
+          "mean_return_pct": 7.114,
+          "median_return_pct": 7.773,
+          "best_return_pct": 13.545,
+          "worst_return_pct": -1.863,
+          "mean_mfe_pct": 10.756,
+          "mean_mae_pct": -2.867,
+          "worst_mae_pct": -5.071
         },
         "60": {
-          "sample_count": 4,
-          "up_count": 4,
+          "sample_count": 6,
+          "up_count": 6,
           "down_count": 0,
           "flat_count": 0,
           "up_probability_pct": 100.0,
           "up_probability_wilson_95_pct": [
-            51.01,
+            60.97,
             100.0
           ],
-          "mean_return_pct": 14.096,
-          "median_return_pct": 12.342,
-          "best_return_pct": 29.515,
-          "worst_return_pct": 2.184,
-          "mean_mfe_pct": 15.064,
-          "mean_mae_pct": -2.816,
-          "worst_mae_pct": -7.332
+          "mean_return_pct": 9.45,
+          "median_return_pct": 9.788,
+          "best_return_pct": 18.156,
+          "worst_return_pct": 1.242,
+          "mean_mfe_pct": 12.169,
+          "mean_mae_pct": -2.609,
+          "worst_mae_pct": -5.071
         }
       },
       "non_overlapping_event_dates": {
         "5": [
-          "2016-03-07",
-          "2016-03-14",
-          "2016-03-21",
-          "2018-05-02",
-          "2020-04-13",
-          "2020-04-21",
-          "2022-11-14",
-          "2026-12-18"
+          "2016-02-23",
+          "2016-03-01",
+          "2016-03-08",
+          "2016-06-15",
+          "2017-07-17",
+          "2017-07-26",
+          "2017-08-02",
+          "2017-09-04",
+          "2017-09-19",
+          "2017-10-11",
+          "2017-10-19",
+          "2017-10-26",
+          "2018-04-24",
+          "2020-04-20",
+          "2026-12-03"
         ],
         "10": [
-          "2016-03-07",
-          "2016-03-21",
-          "2018-05-02",
-          "2020-04-13",
-          "2022-11-14"
+          "2016-02-23",
+          "2016-03-08",
+          "2016-06-15",
+          "2017-07-17",
+          "2017-07-31",
+          "2017-09-04",
+          "2017-09-19",
+          "2017-10-11",
+          "2017-10-25",
+          "2018-04-24",
+          "2020-04-20",
+          "2026-12-03"
         ],
         "20": [
-          "2016-03-07",
-          "2018-05-02",
-          "2020-04-13",
-          "2022-11-14"
+          "2016-02-23",
+          "2016-06-15",
+          "2017-07-17",
+          "2017-09-04",
+          "2017-10-11",
+          "2018-04-24",
+          "2020-04-20",
+          "2026-12-03"
         ],
         "40": [
-          "2016-03-07",
-          "2018-05-02",
-          "2020-04-13",
-          "2022-11-14"
+          "2016-02-23",
+          "2016-06-15",
+          "2017-07-17",
+          "2017-09-19",
+          "2018-04-24",
+          "2020-04-20"
         ],
         "60": [
-          "2016-03-07",
-          "2018-05-02",
-          "2020-04-13",
-          "2022-11-14"
+          "2016-02-23",
+          "2016-06-15",
+          "2017-07-17",
+          "2017-10-16",
+          "2018-04-24",
+          "2020-04-20"
         ]
       }
     }
