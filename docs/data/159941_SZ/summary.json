@@ -12,7 +12,7 @@
       {
         "securityCode": "159941.SZ",
         "count": -1000,
-        "begin": "20261231",
+        "begin": "20270101",
         "period": "day",
         "adjust": 1
       },
@@ -54,18 +54,18 @@
   "latest_daily": {
     "date": "2026-12-31",
     "close": 1.62,
-    "boll_mid": 1.59355,
-    "boll_upper": 1.6899128040272866,
-    "boll_lower": 1.4971871959727134
+    "boll_mid": 1.6131,
+    "boll_upper": 1.7099439982653535,
+    "boll_lower": 1.5162560017346465
   },
   "latest_weekly": {
     "week_label": "2027-01-01",
     "actual_week_end_trade_date": "2026-12-31",
     "is_complete": false,
     "close": 1.62,
-    "boll_mid": 1.6416499999999998,
-    "boll_upper": 1.7759411389481723,
-    "boll_lower": 1.5073588610518274
+    "boll_mid": 1.6619500000000003,
+    "boll_upper": 1.7989076211826265,
+    "boll_lower": 1.524992378817374
   },
   "collection_note": "本次按begin/count分页回溯；数据起点为接口本次可返回的最早日期，不能仅凭分页停止证明覆盖全部上市历史。",
   "limitations": [
